@@ -3,7 +3,7 @@
  * Baustein CMS – Startdatei: lädt Konfiguration, Datenbank, Kernfunktionen und Plugins
  */
 define('CMS', true);
-define('CMS_VERSION', '1.2.0');
+define('CMS_VERSION', '1.2.1');
 define('CMS_ROOT', dirname(__DIR__));
 // Offizielle Quelle für Updates (GitHub- oder Codeberg-Projekt). Leer = keine voreingestellte Quelle.
 define('CMS_UPDATE_SOURCE', 'https://github.com/ModPascii/baustein-cms');
