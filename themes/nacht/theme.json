@@ -1,0 +1,8 @@
+{
+  "name": "Nacht",
+  "description": "Dunkles Design mit leuchtenden Akzenten. Baut auf „Standard“ auf.",
+  "author": "Baustein CMS",
+  "version": "1.0",
+  "parent": "standard",
+  "preview": ["#0f1115", "#e9ebef", "#8b5cf6"]
+}

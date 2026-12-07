@@ -1,0 +1,8 @@
+{
+  "name": "Fjord",
+  "description": "Ruhig und hell im nordischen Stil: nebliges Grün-Grau, viel Weißraum und sanft geschwungene Ecken. Passt zu Praxen, Beratung und Coaching. Solange du unter „Anpassen“ die Systemschrift eingestellt hast, nutzt Fjord eine freundliche Humanist-Schrift.",
+  "author": "Baustein CMS",
+  "version": "1.0",
+  "parent": "standard",
+  "preview": ["#f3f6f4", "#1e2b27", "#3d7a6a"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Glas Dunkel",
+  "description": "Die dunkle Version von „Glas“: rauchiges Glas über leuchtenden Farbflächen, wie der Dunkelmodus auf iPhone und Mac. Baut auf „Glas“ auf.",
+  "author": "Baustein CMS",
+  "version": "1.0",
+  "parent": "glas",
+  "preview": ["#0b0c14", "#f5f5f7", "#7c5cff"]
+}

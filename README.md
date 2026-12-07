@@ -1,0 +1,429 @@
+# Baustein CMS
+
+Ein schlankes, kostenloses Content-Management-System zum Selbsthosten. Es funktioniert ähnlich wie WordPress, ist aber kleiner und schneller.
+
+**Projektseite und Downloads:** https://github.com/ModPascii/baustein-cms (die neueste Version findest du unter *Releases*)
+
+**Inhalte**
+- **Seiten und Beiträge** (Blog) mit Entwürfen, Veröffentlichungsdatum und SEO-Beschreibung
+- **Unterseiten:** Seiten lassen sich verschachteln, z. B. `/angebot/torten`. Brotkrumen-Navigation und der Block „Unterseiten“ kommen automatisch mit.
+- **Kategorien und Schlagwörter** für Beiträge, jeweils mit eigener Übersichtsseite
+- **Block-Editor** mit 19 Bausteinen: Überschrift, Text, Bild, Bild+Text, Button, Spalten, Hero, Vorteile, Galerie, Video, Zitat, FAQ, Neueste Beiträge, Unterseiten, Kontaktformular, Gespeicherter Abschnitt, Abstand, Trennlinie, HTML. Dazu kommen Blöcke aus Plugins.
+- **Wiederverwendbare Abschnitte:** Einmal gebaut, auf vielen Seiten eingebunden. Eine Änderung wirkt überall.
+- **Versionsverlauf:** Jede Speicherung wird gesichert. Du kannst Versionen vergleichen und eine ältere wiederherstellen.
+- **Papierkorb:** Gelöschtes lässt sich 30 Tage lang zurückholen.
+- **Live-Vorschau** direkt im Editor, Speichern mit `Strg + S`
+
+**Website**
+- **Kontaktformular** mit Spamschutz ohne Captcha. Nachrichten kommen per E-Mail und landen zusätzlich unter „Nachrichten“.
+- **Mediathek** mit Drag & Drop. Bilder werden automatisch in mehreren Größen und als WebP gespeichert. Jeder Besucher lädt nur die Größe, die er braucht.
+- **Seiten-Cache:** Fertige Seiten werden zwischengespeichert und blitzschnell ausgeliefert.
+- **Weiterleitungen:** Ändert sich eine Adresse, wird die alte automatisch weitergeleitet. Eigene Weiterleitungen sind ebenfalls möglich.
+- **Menüs** für Hauptnavigation und Fußzeile
+- **Design** ohne Programmieren: Theme, Akzentfarbe, Schriften, Button-Form, Logo, Favicon, Fußzeilentext und eigenes CSS
+- **Suche, RSS-Feed, sitemap.xml, robots.txt** und ein Wartungsmodus
+
+**Verwaltung**
+- **Besucherstatistik ohne Cookies** und ohne Cookie-Banner
+- **Backup per Klick** und **Updates mit einem Klick**: Das CMS meldet neue Versionen selbst (abschaltbar). Updates per ZIP-Datei gehen weiterhin.
+- **Themes und Plugins als ZIP hochladen**
+- **Benutzer** mit den Rollen *Administrator* und *Redakteur*
+- **Zwei-Faktor-Anmeldung** mit jeder Authenticator-App
+- **Passwort vergessen?** Ein Link per E-Mail genügt.
+- **Datenschutzfreundlich:** keine externen Schriften und keine Cookies für Besucher. YouTube- und Vimeo-Videos laden erst nach einem Klick.
+
+---
+
+## Voraussetzungen
+
+| | |
+|---|---|
+| PHP | **8.0 oder neuer** |
+| Datenbank | **SQLite** (Standard, keine Einrichtung nötig) **oder MySQL/MariaDB** |
+| Webserver | Apache (mit `mod_rewrite`), nginx, LiteSpeed oder ein anderer Server mit PHP |
+| Empfohlene PHP-Erweiterungen | `pdo_sqlite` oder `pdo_mysql`, `dom`, `fileinfo`, `gd`, `mbstring`, `zip`, `openssl` |
+
+Fast jeder günstige Webhosting-Tarif erfüllt diese Anforderungen. Das Installationsprogramm prüft sie automatisch.
+Ohne `zip` funktionieren Backups und ZIP-Uploads nicht. Ohne `gd` werden Bilder nicht verkleinert und keine WebP-Dateien erzeugt.
+
+---
+
+## Installation
+
+1. **Hochladen:** Lade den gesamten Inhalt dieses Ordners per FTP (z. B. mit FileZilla) auf deinen Webspace. Das Ziel kann das Hauptverzeichnis sein oder ein Unterordner wie `/cms`.
+   Wichtig: Die versteckte Datei `.htaccess` muss mit hochgeladen werden. In FileZilla blendest du sie über *Server → Anzeigen versteckter Dateien erzwingen* ein.
+2. **Installieren:** Rufe im Browser `https://deine-domain.de/install.php` auf.
+3. **Formular ausfüllen:** Gib den Namen der Website und einen Administrator-Zugang an. Trag deine E-Mail-Adresse ein: Dorthin gehen Kontaktanfragen und Links zum Zurücksetzen des Passworts. Wähle als Datenbank
+   - **SQLite**, wenn du nichts weiter einrichten willst (empfohlen für kleine und mittlere Websites), oder
+   - **MySQL/MariaDB**, wenn dein Hoster eine Datenbank bereitstellt. Die Zugangsdaten findest du im Kundenbereich deines Hosters.
+4. **Fertig:** Die Verwaltung erreichst du unter `https://deine-domain.de/admin/`.
+5. Lösche danach zur Sicherheit die Datei `install.php` vom Server. Solange `config.php` existiert, ist sie zwar ohnehin gesperrt. Spätere Updates spielen sie nicht wieder auf.
+
+Falls das Installationsprogramm meldet, dass ein Ordner nicht beschreibbar ist: Setze im FTP-Programm die Rechte für den Hauptordner sowie für `uploads/` und `data/` auf `755`. Wenn das nicht reicht, versuche `775`.
+
+**Erste Schritte nach der Installation:** Die Übersicht im Verwaltungsbereich zeigt eine kurze Liste. Am wichtigsten sind der E-Mail-Versand (siehe unten) und die Zwei-Faktor-Anmeldung für dein Konto.
+
+### Schöne Adressen (ohne `index.php`)
+
+- **Apache / LiteSpeed:** Das funktioniert automatisch über die mitgelieferte `.htaccess`. Liegt das CMS in einem Unterordner, trägt das Installationsprogramm den passenden `RewriteBase` selbst ein.
+- **nginx:** Ergänze den `server`-Block um diese Regeln:
+
+```nginx
+location / {
+    try_files $uri $uri/ /index.php?$query_string;
+}
+location ~ ^/(core|data)/ { deny all; }
+location ~ ^/(themes|plugins)/.*\.php$ { deny all; }
+location ~ ^/uploads/.*\.(php\d?|phtml|phar)$ { deny all; }
+location ~ (config\.php|\.sqlite|\.md)$ { deny all; }
+```
+
+Ohne diese Regeln läuft das CMS trotzdem. Die Adressen sehen dann aber so aus: `index.php?r=blog`. Der Seiten-Cache greift nur bei schönen Adressen.
+
+---
+
+## Bedienung in Kürze
+
+| Bereich | Was du dort machst |
+|---|---|
+| **Übersicht** | Schnellzugriff, Besucher der letzten 14 Tage, zuletzt bearbeitete Inhalte, Hinweise |
+| **Seiten** | Seiten anlegen und als Baum ordnen (Unterseiten), Papierkorb |
+| **Beiträge** | Blog-Beiträge schreiben, Kategorien und Schlagwörter vergeben |
+| **Abschnitte** | Wiederverwendbare Inhalte, die du in viele Seiten einbaust |
+| **Mediathek** | Bilder und Dateien hochladen und Alternativtexte pflegen |
+| **Nachrichten** | Alles, was über Kontaktformulare geschickt wurde |
+| **Statistik** | Seitenaufrufe, Besucher, beliebte Seiten und Herkunft |
+| **Menüs** | Links für Kopf- und Fußzeile anlegen und sortieren |
+| **Design** | Theme wählen oder als ZIP hochladen, Farben, Schriften, Logo und eigenes CSS |
+| **Plugins** | Erweiterungen hochladen, aktivieren und deaktivieren |
+| **Benutzer** | Weitere Personen einladen (Administrator oder Redakteur) |
+| **Einstellungen** | *Allgemein* (Startseite, Blog, Cache, Statistik), *E-Mail* und *Weiterleitungen* |
+| **Backup & Update** | Backups herunterladen, Updates einspielen, Server-Infos |
+| **Mein Profil** | Name, Passwort und Zwei-Faktor-Anmeldung |
+
+**Rollen:** *Redakteure* dürfen Seiten, Beiträge, Abschnitte, Kategorien, Medien und Menüs bearbeiten. Design, Plugins, Benutzer, Einstellungen, Nachrichten, Statistik sowie Backup & Update sind für sie gesperrt. Auch den Block „HTML“ dürfen nur Administratoren einfügen oder ändern.
+
+---
+
+## Die neuen Funktionen im Detail
+
+### Kontaktformular und E-Mail-Versand
+
+Füge auf einer Seite den Block **Kontaktformular** ein. Wahlweise fragt er Telefon und Betreff ab und holt die Zustimmung zur Datenschutzerklärung ein.
+
+- **Spamschutz ohne Captcha:** Ein unsichtbares Feld fängt Bots ab. Wer das Formular in weniger als 3 Sekunden absendet, wird ebenfalls aussortiert. Pro Besucher sind höchstens 5 Nachrichten in 10 Minuten möglich.
+- **Jede Nachricht wird gespeichert** und erscheint unter *Nachrichten*, auch wenn der E-Mail-Versand einmal nicht klappt.
+- **E-Mail-Versand einrichten:** *Einstellungen → E-Mail*. Ohne weitere Angaben nutzt das CMS die PHP-Funktion `mail()` des Servers. Zuverlässiger ist **SMTP**: Trag dort Server, Port, Verschlüsselung, Benutzer und Passwort deines E-Mail-Postfachs ein. Die Werte findest du bei deinem E-Mail-Anbieter, meist Port 587 mit TLS oder Port 465 mit SSL. Mit „Speichern und Test-E-Mail senden“ prüfst du die Einstellungen sofort.
+- Schlägt ein Versand fehl, zeigt die Übersicht einen Hinweis mit der Fehlermeldung an.
+
+### Passwort vergessen
+
+Auf der Anmeldeseite gibt es den Link **Passwort vergessen?**. Das CMS schickt einen Link an die E-Mail-Adresse des Kontos. Der Link ist eine Stunde gültig und funktioniert nur einmal. Dafür muss der E-Mail-Versand funktionieren.
+Kommt keine E-Mail an, kann ein anderer Administrator das Passwort unter *Benutzer* neu setzen.
+
+### Zwei-Faktor-Anmeldung
+
+Unter **Mein Profil → Zwei-Faktor-Anmeldung** richtest du sie in einer Minute ein:
+
+1. QR-Code mit einer Authenticator-App scannen, z. B. Google Authenticator, Microsoft Authenticator, Aegis, 2FAS oder Bitwarden.
+2. Den 6-stelligen Code aus der App eintippen.
+3. Die **8 Notfall-Codes** ausdrucken oder sicher speichern. Jeder Code funktioniert genau einmal, falls das Handy weg ist.
+
+Hast du dich ausgesperrt, kann ein anderer Administrator sie unter *Benutzer → (Person bearbeiten) → Zwei-Faktor-Anmeldung ausschalten* abschalten.
+
+### Unterseiten
+
+Wähle im Editor rechts unter **Übergeordnete Seite** eine andere Seite aus. Die Adresse wird dann z. B. zu `/angebot/torten`. Ändert sich eine Adresse, legt das CMS automatisch eine Weiterleitung von der alten Adresse an, auch für alle Unterseiten.
+Der Block **Unterseiten** zeigt die Unterseiten einer Seite als Karten oder Liste.
+
+### Kategorien und Schlagwörter
+
+Beim Bearbeiten eines Beitrags wählst du rechts Kategorien aus oder legst neue an. Schlagwörter trägst du mit Komma getrennt ein. Verwalten kannst du beides unter *Beiträge → Kategorien & Schlagwörter*.
+Die Übersichtsseiten haben die Adressen `/blog/kategorie/name` und `/blog/schlagwort/name`.
+
+### Wiederverwendbare Abschnitte
+
+Ein Abschnitt ist eine Gruppe von Blöcken, die du auf vielen Seiten einbaust, z. B. Öffnungszeiten oder einen Aufruf zur Kontaktaufnahme.
+
+- **Neu anlegen:** im Editor bei einem Block auf ☆ klicken („Als wiederverwendbaren Abschnitt speichern“) oder unter *Abschnitte → Neuer Abschnitt*.
+- **Einbauen:** Block **Gespeicherter Abschnitt** einfügen und den Abschnitt auswählen.
+- **Einzeln anpassen:** Mit „Hier lösen“ werden die Blöcke auf dieser einen Seite zu normalen Blöcken. Der Abschnitt selbst bleibt unverändert.
+
+### Versionsverlauf
+
+Jede Speicherung einer Seite oder eines Beitrags wird als Version gesichert, die letzten 30 pro Inhalt. Unter **Versionen** siehst du, was sich geändert hat, und kannst eine Vorschau öffnen. Ein Klick auf „Wiederherstellen“ holt eine ältere Version zurück. Der bisherige Stand bleibt als Version erhalten, du verlierst also nichts.
+
+### Papierkorb
+
+Gelöschte Seiten und Beiträge landen zuerst im Papierkorb. Dort kannst du sie wiederherstellen; sie kommen dann als Entwurf zurück. Nach **30 Tagen** werden sie endgültig gelöscht. Du kannst den Papierkorb auch vorher leeren.
+
+### Weiterleitungen
+
+*Einstellungen → Weiterleitungen* zeigt alle Weiterleitungen und wie oft sie benutzt wurden.
+
+- **Automatisch:** wenn du die Adresse einer Seite, eines Beitrags oder einer Kategorie änderst oder eine Seite verschiebst
+- **Von Hand:** z. B. von alten Adressen nach einem Umzug von WordPress (`/2019/05/mein-artikel` → `/blog/mein-artikel`) oder auf eine externe Seite
+- Wahlweise **301** (dauerhaft, für Suchmaschinen) oder **302** (vorübergehend)
+
+### Bilder in mehreren Größen und WebP
+
+Beim Hochladen erzeugt das CMS automatisch kleinere Fassungen jedes Bildes, sofern der Server WebP unterstützt, auch als WebP. Der Browser lädt dann nur die Größe, die er wirklich braucht. Gerade auf dem Handy ist das deutlich schneller.
+Für Bilder, die schon vor dem Update hochgeladen wurden, gibt es in der *Mediathek* den Knopf **Bildgrößen für alle Bilder neu erzeugen**.
+
+### Seiten-Cache
+
+Ist der Cache eingeschaltet (*Einstellungen → Allgemein*), wird jede Seite beim ersten Aufruf als fertige HTML-Datei in `data/cache/` gespeichert. Danach liefert der Server sie ohne Datenbankabfrage aus.
+
+- Der Cache wird automatisch geleert, sobald du im Verwaltungsbereich etwas speicherst.
+- Angemeldete Benutzer, Formulare, Suchergebnisse und Adressen mit `?` werden nie zwischengespeichert.
+- Die Lebensdauer stellst du in Stunden ein. „Jetzt leeren“ löscht den Cache sofort.
+- Ob eine Seite aus dem Cache kam, verrät der HTTP-Header `X-Cache: HIT`.
+
+### Besucherstatistik ohne Cookies
+
+Die Statistik zählt Seitenaufrufe, Besucher, die beliebtesten Seiten und woher die Besucher kommen.
+
+- **Keine Cookies, kein Banner nötig:** Besucher werden über eine Prüfsumme aus IP-Adresse, Browser und einem täglich wechselnden Geheimwert gezählt. Die IP-Adresse selbst wird nie gespeichert, und am nächsten Tag lässt sich niemand wiedererkennen.
+- Bots, Suchmaschinen und angemeldete Benutzer werden nicht mitgezählt.
+- Gespeichert werden nur Tagessummen. Nach 400 Tagen werden alte Daten gelöscht.
+- Abschalten kannst du sie unter *Einstellungen → Allgemein*.
+
+Bei aktivem Seiten-Cache zählt die Statistik trotzdem mit.
+
+### Backup per Klick
+
+*Backup & Update → Backup jetzt erstellen* packt alles Wichtige in eine ZIP-Datei: Datenbank, `config.php`, `.htaccess`, Themes, Plugins und auf Wunsch die hochgeladenen Dateien. Die Datei lädst du direkt herunter. Auf dem Server bleiben die letzten 5 Backups in `data/backups/` liegen, geschützt vor Zugriff von außen.
+Die Übersicht erinnert dich, wenn das letzte Backup länger als 30 Tage her ist.
+
+**Wiederherstellen:**
+1. Baustein CMS in derselben oder einer neueren Version hochladen, aber **nicht** installieren.
+2. Den Inhalt der Backup-ZIP darüber kopieren (`config.php`, `data/`, `uploads/`, `themes/`, `plugins/`).
+3. Bei MySQL zusätzlich die Datei `datenbank.sql` mit phpMyAdmin (Reiter „Importieren“) in die Datenbank aus `config.php` einspielen. Bei SQLite ist nichts weiter zu tun.
+
+Eine Anleitung liegt auch als `BACKUP-LIESMICH.txt` in jedem Backup.
+
+### Updates
+
+**Mit einem Klick:** Öffnet ein Administrator die Übersicht, fragt das CMS höchstens einmal am Tag nach, ob es eine neue Version gibt. Gibt es eine, steht in der Übersicht ein Hinweis, und *Backup & Update* zeigt, was neu ist. Ein Klick auf „Jetzt aktualisieren“ lädt das Update herunter, vergleicht die Prüfsumme und installiert es. Mit „Jetzt nach Updates suchen“ fragst du sofort nach.
+
+**Per ZIP-Datei:** Unter *Backup & Update* die ZIP-Datei der neuen Version auswählen und auf „Update installieren“ klicken.
+
+In beiden Fällen gilt: Das CMS
+
+1. legt vorher automatisch eine Sicherung der Programmdateien an (`data/backups/vor-update-….zip`),
+2. ersetzt `admin/`, `assets/`, `core/`, `index.php` und die mitgelieferten Themes und ergänzt neu mitgelieferte Plugins (ausgeschaltet),
+3. lässt `config.php`, `data/`, `uploads/`, eigene Themes und Plugins unverändert (eine gelöschte `install.php` bleibt gelöscht),
+4. passt die Datenbank beim nächsten Aufruf automatisch an.
+
+**Datenschutz:** Bei der Suche erfährt die Update-Quelle nur die Adresse deines Servers und die installierte Versionsnummer. Daten deiner Besucher oder Inhalte werden nicht übertragen. Die automatische Suche schaltest du unter *Backup & Update → Einstellungen* ab. Dann fragt das CMS nur noch, wenn du auf „Jetzt nach Updates suchen“ klickst.
+
+**Andere Update-Quelle:** Unter *Backup & Update → Einstellungen → Andere Update-Quelle verwenden* kannst du statt der offiziellen Quelle eine andere eintragen (nur HTTPS, auch Weiterleitungen müssen auf HTTPS zeigen):
+
+- die Adresse eines Projekts auf **GitHub** oder **Codeberg**, z. B. `https://github.com/name/projekt`. Verwendet wird die neueste Veröffentlichung (Release) und die daran angehängte ZIP-Datei. Als „Pre-release“ markierte Veröffentlichungen werden übersprungen.
+- oder eine eigene Adresse, die eine JSON-Datei liefert (`sha256` ist optional):
+
+```json
+{ "version": "1.3.0", "url": "https://example.com/baustein-cms-1.3.0.zip", "notes": "Was neu ist", "sha256": "…" }
+```
+
+**Von Hand** geht es natürlich weiterhin: `admin/`, `assets/`, `core/`, `index.php` und `themes/standard/` per FTP ersetzen. Die Datenbank wird beim nächsten Aufruf automatisch aktualisiert.
+
+### Themes und Plugins als ZIP hochladen
+
+Unter *Design* bzw. *Plugins* kannst du eine ZIP-Datei hochladen. Ein Theme braucht eine `theme.json`, ein Plugin eine `plugin.php`. Liegt alles in einem Unterordner der ZIP, ist das auch in Ordnung. Mit „Vorhandene Version ersetzen“ aktualisierst du ein bereits installiertes Theme oder Plugin. Nicht aktive Themes und Plugins lassen sich dort auch löschen.
+
+**Sicherheitsschalter:** Wer Datei-Änderungen über die Verwaltung grundsätzlich verbieten will (Uploads von Themes und Plugins, Löschen, Updates), trägt in `config.php` diese Zeile ein:
+
+```php
+define('DISALLOW_FILE_MODS', true);
+```
+
+---
+
+## Ordnerstruktur
+
+```
+admin/        Verwaltungsbereich (Seiten, Editor, Mediathek …)
+assets/       CSS und JavaScript der Blöcke für die Website
+core/         Kern des CMS (Datenbank, Blöcke, Themes, Sicherheit) – nicht öffentlich
+data/         SQLite-Datenbank, Cache (cache/) und Backups (backups/) – nicht öffentlich
+plugins/      Erweiterungen, ein Ordner pro Plugin
+themes/       Designs, ein Ordner pro Theme
+uploads/      Hochgeladene Dateien (nach Jahr/Monat sortiert)
+config.php    Wird bei der Installation erstellt (Datenbank-Zugang)
+index.php     Liefert alle Seiten der Website aus
+install.php   Installationsprogramm
+```
+
+---
+
+## Mitgelieferte Themes
+
+Du wechselst das Design unter **Design → Aktivieren**. Akzentfarbe, Schriften, Buttonform und Kopfzeile stellst du darunter bei **Anpassen** ein. Diese Einstellungen gelten für jedes Theme.
+
+| Theme | Aussehen |
+|---|---|
+| **Standard** | Hell, klar und modern. Passt für fast jede Website. |
+| **Nacht** | Dunkles Design mit leuchtenden Akzenten. |
+| **Glas** | Liquid Glass im Apple-Stil: Das Menü schwebt als Glas-Kapsel über der Seite. Karten, Abschnitte mit Hintergrund und die Fußzeile sind durchscheinendes Glas über einem weichen Farbverlauf in deiner Akzentfarbe. Mit der Maus wandert ein Lichtreflex über das Glas. |
+| **Glas Dunkel** | Wie „Glas“, aber als dunkles Rauchglas über leuchtenden Farben. Braucht das Theme „Glas“. |
+| **Kontur** | Kräftige schwarze Linien und harte Schatten. Buttons „rasten ein“, wenn man daraufklickt. Für Werkstätten, Cafés, Agenturen. |
+| **Fjord** | Ruhig und hell in Grün-Grau, ohne Schatten, mit sanft geschwungenen Ecken. Für Praxen, Beratung und Coaching. Solange bei *Anpassen* die Systemschrift eingestellt ist, nutzt Fjord eine freundliche Humanist-Schrift. |
+
+**Gut zu wissen:**
+
+- **Glas** wirkt am schönsten mit Bildern und Abschnitten mit Hintergrund („Hell“, „Dunkel“, „Akzentfarbe“). Diese Abschnitte werden zu schwebenden Glasflächen. Ein Hero-Block ganz oben liegt randlos unter der Glas-Kapsel.
+- Wer in seinem Betriebssystem „Transparenz reduzieren“ eingestellt hat, sieht beim Glas-Theme feste statt durchscheinende Flächen.
+- Bei einer Installation ohne diese Themes lädst du die ZIP-Datei unter **Design** hoch. Für **Glas Dunkel** lädst du vorher **Glas** hoch. Beim nächsten Update per ZIP kommen die mitgelieferten Themes auch automatisch dazu.
+
+---
+
+## Eigenes Theme erstellen
+
+Ein Theme ist ein Ordner unter `themes/` mit mindestens einer `theme.json`:
+
+```json
+{
+  "name": "Mein Theme",
+  "description": "Kurze Beschreibung für die Design-Seite",
+  "author": "Dein Name",
+  "version": "1.0",
+  "parent": "standard",
+  "preview": ["#ffffff", "#1f2937", "#e11d48"]
+}
+```
+
+- `parent` bedeutet: Alles, was dein Theme nicht selbst mitbringt, kommt vom Eltern-Theme. Am einfachsten startest du mit einer eigenen `style.css`, wie im Beispiel-Theme `themes/nacht/`. Ein Eltern-Theme kann selbst wieder ein Eltern-Theme haben: `themes/glas-dunkel/` baut auf `glas` auf, das auf `standard` aufbaut. Ein Beispiel für `functions.php` findest du in `themes/fjord/`.
+- `preview` legt die drei Farben fest, die auf der Design-Seite angezeigt werden (Hintergrund, Text, Akzent).
+
+**Mögliche Dateien** (alle optional):
+
+| Datei | Zweck |
+|---|---|
+| `style.css` | Wird *nach* dem CSS des Eltern-Themes geladen |
+| `script.js` | Eigenes JavaScript |
+| `functions.php` | PHP-Code, der bei jedem Aufruf geladen wird (Hooks, eigene Blöcke) |
+| `layout.php` | Grundgerüst mit Kopfzeile, `$content` und Fußzeile |
+| `page.php`, `post.php` | Einzelne Seite bzw. einzelner Beitrag (`$post`, fertiger Inhalt in `$blocks_html`, bei Seiten außerdem `$breadcrumbs`) |
+| `blog.php`, `search.php` | Beitragsübersicht und Suche. `blog.php` zeigt auch Kategorien und Schlagwörter (`$term`, `$description`). |
+| `404.php`, `maintenance.php` | Fehlerseite und Wartungsmodus |
+
+**CSS-Variablen** aus den Design-Einstellungen: `--accent`, `--accent-contrast`, `--font-body`, `--font-heading`, `--btn-radius`, `--radius`. Das Standard-Theme definiert außerdem `--bg`, `--surface`, `--text`, `--muted`, `--border` und weitere Variablen. Ein dunkles Theme muss deshalb oft nur diese Werte überschreiben.
+
+**Nützliche Funktionen in Templates:** `head()`, `admin_bar()`, `footer_scripts()`, `nav_menu('main')`, `site_name()`, `site_logo_html()`, `url('pfad')`, `responsive_img($bild, $alt, $sizes)`, `post_terms_html($postId)` und `e($text)` (sicher ausgeben).
+
+---
+
+## Mitgelieferte Plugins
+
+Diese Plugins liegen im Ordner `plugins/` und sind nach der Installation ausgeschaltet. Du aktivierst sie unter **Plugins**. Danach findest du die neuen Blöcke im Editor unter **Erweiterungen**.
+
+| Plugin | Was es macht |
+|---|---|
+| **Ankündigung** | Hinweisleiste oben auf jeder Seite, z. B. für Aktionen oder geänderte Öffnungszeiten. |
+| **Tabelle** | Tabellen ohne HTML: Zeilen eintippen (Spalten mit `\|` trennen) oder direkt aus Excel bzw. Google Tabellen einfügen. Zahlen werden automatisch rechtsbündig ausgerichtet. |
+| **Preistabelle** | Pakete oder Tarife nebeneinander, mit Preis, Leistungsliste, Button und hervorgehobener Empfehlung. Eine Leistung mit `-` davor erscheint durchgestrichen als „nicht enthalten“. |
+| **Kundenstimmen** | Bewertungen mit Sternen, Name und Foto (oder Initialen). Auf Wunsch mit Durchschnitt. |
+| **Öffnungszeiten** | Wochenplan mit „Jetzt geöffnet / geschlossen“, Markierung für heute und abweichenden Tagen (Feiertage, Urlaub). Der Status wird im Browser berechnet und stimmt deshalb auch bei zwischengespeicherten Seiten. |
+| **Karte** | Standort auf einer OpenStreetMap-Karte, ohne API-Schlüssel. Die Karte lädt erst nach einem Klick, damit vorher keine Daten an OpenStreetMap gehen. Adressen werden einmalig über OpenStreetMap gesucht und gespeichert. Alternativ funktioniert auch ein Link aus Google Maps oder OpenStreetMap. |
+| **Formular-Baukasten** | Block „Formular“ mit frei wählbaren Feldern (Text, E-Mail, Telefon, Zahl, Datum, Auswahlliste, Ankreuzen, Datei-Upload, Zwischenüberschrift …), z. B. für Anmeldungen oder Bestellungen. Auf Wunsch mit Höchstzahl an Plätzen („ausgebucht“). Einträge erscheinen unter **Nachrichten** und unter **Formulare**, dort auch als Excel-Liste (CSV). Hochgeladene Dateien liegen geschützt in `data/formulare/` und lassen sich nur nach Anmeldung herunterladen. |
+| **Tabs & Slider** | Block „Reiter“: Inhalte in Tabs, jeder Tab kann beliebige Blöcke enthalten (ohne JavaScript werden alle Inhalte untereinander gezeigt). Block „Slider“: Bilder mit Titel, Text und Button zum Durchblättern, auf Wunsch automatisch – per Tastatur bedienbar und mit Pause-Knopf. |
+| **Termine** | Veranstaltungen unter **Termine** pflegen und mit dem Block „Termine“ als Liste, Karten oder kompakt zeigen (auf Wunsch nach Stichwort gefiltert). Vergangene Termine verschwinden automatisch. Besucher können einzelne Termine oder alle als Kalender-Abo (`/termine.ics`) übernehmen. |
+| **Geschützter Bereich** | Einzelne Seiten (auf Wunsch mit Unterseiten) mit einem gemeinsamen Passwort schützen oder nur für Mitglieder mit eigenem Zugang freigeben. Geschützte Inhalte erscheinen nicht in der Suche, der Sitemap oder im Seiten-Cache. Mitglieder legst du unter **Geschützter Bereich → Mitglieder** an. |
+| **Kommentare** | Kommentare unter Blog-Beiträgen, mit Freigabe durch dich, Spam-Schutz ohne Captcha, E-Mail-Benachrichtigung und Antworten direkt aus der Verwaltung. |
+| **WordPress-Import** | Übernimmt Seiten, Beiträge, Bilder, Kategorien, Schlagwörter und Kommentare aus einer WordPress-Exportdatei (*Werkzeuge → Daten exportieren*) und wandelt die Inhalte in Blöcke um. Legt Weiterleitungen von den alten Adressen an. Mehrfaches Importieren erzeugt nichts doppelt. Seiten-Baukästen wie Elementor oder Divi werden nur teilweise übernommen. |
+
+---
+
+## Eigenes Plugin schreiben
+
+Lege einen Ordner unter `plugins/` an, z. B. `plugins/mein-plugin/`, und darin eine Datei `plugin.php`:
+
+```php
+<?php
+/**
+ * Plugin Name: Mein Plugin
+ * Description: Was das Plugin macht
+ * Version: 1.0
+ * Author: Dein Name
+ */
+defined('CMS') or exit;
+
+// Etwas in den <head> jeder Seite schreiben
+add_action('head', function () {
+    echo '<meta name="author" content="Bäckerei Muster">';
+});
+
+// Einen eigenen Block für den Editor
+register_block('zitat_des_tages', [
+    'label'    => 'Zitat des Tages',
+    'category' => 'plugins',
+    'fields'   => [
+        ['name' => 'text',  'type' => 'textarea', 'label' => 'Zitat'],
+        ['name' => 'autor', 'type' => 'text',     'label' => 'Von', 'half' => true],
+    ],
+    'render' => function (array $d) {
+        return '<blockquote>' . e(bd($d, 'text')) . '<cite>' . e(bd($d, 'autor')) . '</cite></blockquote>';
+    },
+]);
+
+// Eine eigene Seite im Verwaltungsbereich
+add_admin_page('mein-plugin', 'Mein Plugin', function () {
+    echo '<div class="card">Hallo aus meinem Plugin!</div>';
+});
+```
+
+Danach aktivierst du es unter **Plugins**, oder du packst den Ordner als ZIP und lädst ihn dort hoch. Ein vollständiges Beispiel mit Einstellungsseite und eigenem Block findest du in `plugins/ankuendigung/plugin.php`.
+
+**Feldtypen für Blöcke:** `text`, `url`, `textarea`, `code`, `number`, `range`, `select`, `checkbox`, `color`, `richtext`, `image`, `images`, `file`, `repeater`.
+Optionen pro Feld: `label`, `default`, `half` (halbe Breite), `options` (bei `select`), `help`.
+
+**Verfügbare Hooks** (Auswahl):
+
+| Aktionen (`add_action`) | Filter (`add_filter`) |
+|---|---|
+| `init`, `before_route` | `route`, `custom_route` |
+| `head`, `body_open`, `footer` | `document_title`, `body_class` |
+| `post_saved`, `post_deleted` | `save_post_data`, `render_block` |
+| `media_uploaded`, `media_deleted` | `post_types`, `page_templates`, `post_url` |
+| `login`, `settings_saved` | `menu_locations`, `menu_items` |
+| `contact_form_sent`, `cache_cleared` | `media_allowed_types`, `media_size_widths` |
+| `admin_init`, `admin_head`, `admin_footer` | `admin_nav`, `editor_caps`, `block_categories` |
+| `plugin_activated_<ordnername>` | |
+
+Eigene Einstellungen speicherst du mit `set_setting('name', 'wert')` und liest sie mit `setting('name', 'standard')`.
+
+---
+
+## Sicherheit
+
+- Passwörter werden mit `password_hash` (bcrypt/Argon2) gespeichert. Nach 5 Fehlversuchen wird die Anmeldung 15 Minuten gesperrt.
+- **Zwei-Faktor-Anmeldung** (TOTP nach RFC 6238) mit Notfall-Codes. Jeder Code ist nur einmal gültig.
+- Links zum Zurücksetzen des Passworts sind eine Stunde gültig, nur einmal verwendbar und werden nur als Prüfsumme gespeichert. Die Seite verrät nicht, ob es ein Konto gibt. Die Adresse im Link stammt aus der Adresse, unter der du die Verwaltung benutzt, und nicht aus der Anfrage. So kann niemand einen Link auf eine fremde Domain unterschieben.
+- Alle Formulare sind gegen CSRF geschützt. Kontaktformulare haben zusätzlich Spam- und Mengenschutz.
+- Text aus dem Editor wird bereinigt, damit kein schädliches HTML oder JavaScript eingeschleust werden kann.
+- Uploads werden auf Dateiendung *und* tatsächlichen Dateityp geprüft. Im Ordner `uploads/` wird kein PHP ausgeführt.
+- ZIP-Pakete werden in einen eigenen Ordner entpackt und auf unzulässige Pfade geprüft, bevor etwas installiert wird.
+- `core/`, `data/` (inklusive Backups und Cache), `config.php` und Templates sind von außen nicht abrufbar. Die SQLite-Datei hat außerdem einen zufälligen Namen.
+- Nutze nach Möglichkeit **HTTPS**. Die meisten Hoster bieten kostenlose Let's-Encrypt-Zertifikate an.
+
+---
+
+## Neue Version veröffentlichen (für Entwickler)
+
+Dieser Abschnitt betrifft nur das Projekt auf GitHub, nicht deine Website.
+
+1. Versionsnummer in `core/bootstrap.php` **und** `install.php` erhöhen (z. B. `1.3.0`) und die Neuerungen in `CHANGELOG.md` eintragen.
+2. `php tools/build-release.php` ausführen. Das Skript prüft alle PHP-Dateien auf Fehler und legt `baustein-cms-1.3.0.zip` im Ordner über dem CMS ab, ohne Zugangsdaten, Datenbanken und hochgeladene Dateien.
+3. Änderungen auf GitHub hochladen (z. B. mit GitHub Desktop: *Commit* und *Push*).
+4. Auf GitHub unter **Releases → Draft a new release** den Tag `v1.3.0` anlegen, die Neuerungen aus `CHANGELOG.md` als Text einfügen, die ZIP-Datei anhängen und **Publish release** klicken.
+
+Alle Installationen mit eingeschalteter Update-Suche sehen die neue Version innerhalb eines Tages. Ein Release mit dem Häkchen **Set as a pre-release** wird nicht verteilt. So kannst du eine Version vorher testen.
+
+Die offizielle Update-Quelle steht als `CMS_UPDATE_SOURCE` in `core/bootstrap.php`.
+
+---
+
+## Lizenz
+
+Baustein CMS ist freie Software unter der **GNU General Public License, Version 3** (GPL-3.0). Du darfst es frei verwenden, verändern und weitergeben, auch für kommerzielle Websites. Gibst du eine veränderte Fassung weiter, muss sie ebenfalls unter der GPL-3.0 stehen. Der vollständige Lizenztext steht in der Datei `LICENSE`.

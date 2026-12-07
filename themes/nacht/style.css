@@ -1,0 +1,28 @@
+/* Theme „Nacht“ – dunkle Variante. Templates und Grundstil kommen vom Theme „Standard“. */
+:root {
+  color-scheme: dark;
+  --bg: #0e1014;
+  --surface: #161920;
+  --surface-alt: #1a1e26;
+  --text: #e8eaee;
+  --muted: #9ca3b0;
+  --border: #262b35;
+  --header-bg: rgba(14, 16, 20, .82);
+  --header-border: #1d2129;
+  --footer-bg: #090a0d;
+  --footer-text: #a3a9b5;
+}
+body.header-light { --header-bg: rgba(14, 16, 20, .82); --header-text: var(--text); }
+.blk.bg-dark { background: #05060a; }
+.hero { background-image: radial-gradient(circle at 80% 0%, rgba(255,255,255,.14), transparent 40%), linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 35%, #000)); }
+.post-card, .features.style-cards .feature { background: var(--surface); }
+.post-card:hover, .features.style-cards .feature:hover { box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--accent) 55%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.btn-dark { background: #e8eaee; color: #0e1014; }
+.btn-dark:hover { background: #fff; }
+.preview-note { background: #3b2f12; color: #ffd97a; }
+.search-form input { background: var(--surface); }
+.cf-errors { background: #3a1513; border-color: #6b2620; color: #ffc9c3; }
+.cf-success { background: #0f2a1a; border-color: #1f5132; color: #b8f0cb; }
+.cf-field input, .cf-field textarea { border-color: #343a46; }
+a { color: color-mix(in srgb, var(--accent) 70%, #fff); }
+.rt a { color: color-mix(in srgb, var(--accent) 70%, #fff); }

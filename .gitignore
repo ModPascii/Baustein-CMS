@@ -1,0 +1,21 @@
+# Diese Dateien dürfen nie auf GitHub landen:
+# Zugangsdaten, Datenbank, Backups, Cache und hochgeladene Dateien einer Installation
+/config.php
+/data/*
+!/data/.htaccess
+!/data/index.html
+/uploads/*
+!/uploads/.htaccess
+!/uploads/index.html
+*.sqlite
+*.sqlite3
+
+# Fertige ZIP-Dateien werden an Releases angehängt, nicht eingecheckt
+*.zip
+
+# Dateien von Betriebssystem und Editoren
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

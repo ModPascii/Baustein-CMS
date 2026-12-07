@@ -1,0 +1,8 @@
+{
+  "name": "Glas",
+  "description": "Liquid Glass im Apple-Stil: eine schwebende Glas-Kapsel als Menü, durchscheinende Karten und Abschnitte über einem sanften Farbverlauf in deiner Akzentfarbe.",
+  "author": "Baustein CMS",
+  "version": "1.0",
+  "parent": "standard",
+  "preview": ["#e6ebf7", "#1d1d1f", "#0a84ff"]
+}

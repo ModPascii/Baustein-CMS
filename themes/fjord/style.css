@@ -1,0 +1,104 @@
+/* Theme „Fjord“ – ruhig, hell, nordisch. Keine Schatten, viel Luft, sanft geschwungene Ecken.
+   Templates und Grundstil kommen vom Theme „Standard“, hier wird nur das Aussehen verändert. */
+
+:root {
+  --bg: #f3f6f4;
+  --surface: #ffffff;
+  --surface-alt: #e5ede8;
+  --text: #1e2b27;
+  --muted: #566862;
+  --border: #d3ddd7;
+  --header-bg: rgba(243, 246, 244, .9);
+  --header-text: var(--text);
+  --header-border: rgba(211, 221, 215, .8);
+  --footer-bg: #1e2b27;
+  --footer-text: #c0cfc8;
+
+  /* „Kieselstein“-Ecken: drei weich, eine knapp */
+  --stone: calc(var(--radius) * 2) calc(var(--radius) * 2) calc(var(--radius) * 2) calc(var(--radius) * .4);
+  /* der große Schwung am Hero und an der Fußzeile */
+  --sweep: clamp(2.5rem, 9vw, 7rem);
+}
+body.header-dark { --header-bg: #1e2b27; --header-text: #eef3f0; }
+
+.blk.bg-light { background: var(--surface-alt); }
+.blk.bg-dark { background: #1e2b27; color: #eef3f0; --muted: #b3c3bc; --border: #34463f; --surface: #26372f; --surface-alt: #26372f; }
+
+body { font-size: 1.09rem; line-height: 1.75; }
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* Schrift --------------------------------------------------------------------- */
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -.012em; line-height: 1.2; }
+h1 { font-size: clamp(2.2rem, 4.8vw, 3.4rem); letter-spacing: -.02em; }
+.page-header { padding-top: clamp(3rem, 7vw, 5.5rem); padding-bottom: 1.75rem; }
+.lead { color: var(--muted); }
+
+/* Kopfzeile: Unterstrich statt Fläche für die aktive Seite ------------------------- */
+.site-brand { font-weight: 600; letter-spacing: -.01em; }
+.main-nav a { font-weight: 500; border-radius: 0; padding: .5rem .2rem; margin: 0 .55rem; opacity: .8; }
+.main-nav a:hover { background: none; opacity: 1; box-shadow: inset 0 -1px 0 currentColor; }
+.main-nav .is-active a { background: none; opacity: 1; box-shadow: inset 0 -2px 0 var(--accent); }
+body.header-accent .main-nav .is-active a { box-shadow: inset 0 -2px 0 currentColor; }
+@media (max-width: 860px) {
+  .main-nav { background: var(--bg); box-shadow: none; }
+  .main-nav a { margin: 0; padding: .8rem .2rem; border-bottom: 1px solid var(--border); }
+  .main-nav a:hover, .main-nav .is-active a { box-shadow: none; }
+  .main-nav .is-active a { color: var(--accent); }
+}
+
+/* Buttons: ruhig, ohne Hüpfen --------------------------------------------------- */
+.btn { font-weight: 600; padding: .85em 1.6em; border-width: 1.5px; }
+.btn:hover { transform: none; }
+.btn-primary:hover { filter: brightness(.93); }
+
+/* Hero: Fläche in Nebelgrün, unten rechts ein großer Schwung ------------------------ */
+.hero { background-image: none; background-color: var(--surface-alt); color: var(--text); }
+.hero.has-image { color: #fff; background-color: #1e2b27; }
+.w-full .hero { border-radius: 0 0 var(--sweep) 0; }
+.w-narrow .hero, .w-wide .hero { border-radius: var(--stone); }
+.hero-title { font-weight: 600; font-size: clamp(2.4rem, 5.6vw, 4.2rem); line-height: 1.1; letter-spacing: -.022em; }
+.hero-text { opacity: 1; }
+.hero:not(.has-image) .hero-text { color: var(--muted); }
+.hero:not(.has-image) .btn-primary { background: var(--accent); color: var(--accent-contrast); }
+.hero:not(.has-image) .btn-primary:hover { background: var(--accent); filter: brightness(.93); }
+.hero:not(.has-image) .btn-ghost { border-color: color-mix(in srgb, var(--text) 45%, transparent); color: var(--text); }
+.hero:not(.has-image) .btn-ghost:hover { background: rgba(30, 43, 39, .06); }
+
+/* Karten: weiße Fläche, feine Linie, keine Schatten ----------------------------------- */
+.features.style-cards .feature, .post-card,
+body .bs-plan, body .bs-reviews.style-cards .bs-review, body .bs-events.layout-cards .bs-ev {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--stone); box-shadow: none;
+}
+.features.style-cards .feature:hover, .post-card:hover { transform: none; box-shadow: none; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+body .bs-plan.is-featured { border: 1.5px solid var(--accent); box-shadow: none; }
+.col > .blk.bg-light, .col > .blk.bg-accent, .col > .blk.bg-dark { border-radius: var(--stone); }
+.feature-icon { border-radius: 50%; }
+.post-card-cat { text-transform: none; letter-spacing: 0; font-size: .85rem; }
+.post-terms .term { background: var(--surface); border: 1px solid var(--border); }
+
+/* Bilder & Medien --------------------------------------------------------------- */
+figure.img.is-rounded img, img.is-rounded, .post-image img, .video-embed, .video-file { border-radius: var(--stone); }
+.gallery figure { border-radius: calc(var(--radius) * .8); }
+figure.img.has-shadow img { box-shadow: 0 24px 48px -28px rgba(30, 43, 39, .45); }
+
+/* Zitat, FAQ, Trennlinie ---------------------------------------------------------- */
+blockquote.quote { border-left-width: 2px; font-style: normal; }
+blockquote.quote.style-large { font-weight: 500; }
+.faq summary { font-weight: 600; }
+.faq summary::after { font-weight: 300; }
+hr.divider.d-short { width: 48px; height: 2px; }
+
+/* Formulare --------------------------------------------------------------------- */
+.cf-field input, .cf-field textarea, body .bs-form .cf-field select, .search-form input { background: #fff; border-color: #c5d2cb; }
+.blk.bg-dark .cf-field input, .blk.bg-dark .cf-field textarea { background: var(--surface); color: #eef3f0; }
+
+/* Fußzeile: mit Schwung oben links ------------------------------------------------ */
+.site-footer { border-top-left-radius: var(--sweep); margin-top: clamp(1rem, 3vw, 2rem); }
+.footer-inner { padding-top: clamp(3rem, 6vw, 4.5rem); }
+.footer-brand strong { font-weight: 600; }
+.footer-bottom { border-top-color: rgba(255, 255, 255, .1); }
+
+/* Plugins ------------------------------------------------------------------------- */
+body .bs-tabs.style-pills .bs-tab { border-color: var(--border); }
+body .bs-sl-btn { background: var(--surface); border-color: var(--border); }
+body .bs-ev-date { border-radius: var(--stone); }

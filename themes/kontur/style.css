@@ -1,0 +1,171 @@
+/* Theme „Kontur“ – schwarze Linien, harte Schatten, Buttons rasten beim Klicken ein.
+   Templates und Grundstil kommen vom Theme „Standard“, hier wird nur das Aussehen verändert. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: color-mix(in srgb, var(--accent) 16%, #fff);
+  --text: #000;
+  --muted: #3f3f3f;
+  --border: #000;
+  --header-bg: #fff;
+  --header-text: #000;
+  --header-border: #000;
+  --footer-bg: #000;
+  --footer-text: #e6e6e6;
+
+  --line: #000;   /* Farbe der Konturen */
+  --shade: #000;  /* Farbe der harten Schatten */
+  --lw: 2px;      /* Linienstärke */
+  --off: 5px;     /* Schattenversatz */
+  --k-radius: min(var(--radius), 12px);
+}
+body.header-dark { --header-bg: #000; --header-text: #fff; }
+body.header-dark .site-header { --line: #fff; --shade: #fff; }
+body.header-accent { --header-bg: var(--accent); --header-text: var(--accent-contrast); --header-border: #000; }
+
+/* Abschnitt „Dunkel“: weiße Konturen, Schatten in Akzentfarbe */
+.blk.bg-dark { background: #000; --text: #fff; --muted: #cfcfcf; --surface: #000; --surface-alt: #161616; --border: #fff; --line: #fff; --shade: var(--accent); }
+
+::selection { background: var(--accent); color: var(--accent-contrast); }
+:focus-visible { outline: 3px solid var(--line); outline-offset: 3px; }
+
+/* Schrift --------------------------------------------------------------------- */
+h1, h2, h3, h4 { font-weight: 900; letter-spacing: -.03em; line-height: 1.08; }
+h1 { letter-spacing: -.04em; }
+.page-header h1, .post-header h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1; }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.rt a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+.rt a:hover, a:hover { text-decoration-color: currentColor; }
+.rt li::marker { color: var(--text); }
+.rt mark { background: var(--accent); color: var(--accent-contrast); }
+.lead { color: var(--muted); }
+.more { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+/* Kopfzeile -------------------------------------------------------------------- */
+.site-header { border-bottom: var(--lw) solid var(--header-border); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.site-brand { font-weight: 900; letter-spacing: -.035em; }
+.main-nav a { font-weight: 700; opacity: 1; border: var(--lw) solid transparent; border-radius: var(--btn-radius); padding: .4rem .8rem; }
+.main-nav a:hover { background: none; border-color: currentColor; }
+.main-nav .is-active a { background: var(--accent); color: var(--accent-contrast); border-color: var(--line); box-shadow: 3px 3px 0 var(--shade); }
+body.header-accent .main-nav .is-active a { background: #fff; color: #000; }
+.header-icon { border: var(--lw) solid transparent; opacity: 1; }
+.header-icon:hover { background: none; border-color: currentColor; }
+@media (max-width: 860px) {
+  .main-nav { background: var(--header-bg); color: var(--header-text); border-bottom: var(--lw) solid var(--line); box-shadow: none; }
+  .main-nav .menu { gap: .35rem; }
+}
+
+/* Buttons: Schatten weicht beim Klicken, der Button „rastet ein“ ----------------- */
+.btn {
+  border: var(--lw) solid var(--line); font-weight: 800;
+  box-shadow: 4px 4px 0 var(--shade);
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shade); }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shade); }
+.btn-primary, .btn-primary:hover { background: var(--accent); color: var(--accent-contrast); filter: none; }
+.btn-outline, .btn-outline:hover { background: var(--surface); color: var(--text); border-color: var(--line); }
+.btn-dark { background: #000; color: #fff; }
+.btn-dark:hover { background: #000; }
+.bg-dark .btn-dark { background: #fff; color: #000; }
+.bg-accent .btn-primary { background: #fff; color: #000; }
+.bg-accent .btn-outline { background: transparent; color: inherit; }
+.btn-ghost, .btn-ghost:hover { background: transparent; color: inherit; border-color: currentColor; box-shadow: 4px 4px 0 currentColor; }
+.btn-ghost:hover { box-shadow: 6px 6px 0 currentColor; }
+.btn-ghost:active { box-shadow: 0 0 0 currentColor; }
+
+/* Abschnitte ------------------------------------------------------------------ */
+.entry-content > .blk.bg-light, .entry-content > .blk.bg-accent, .entry-content > .blk.bg-dark { border-block: var(--lw) solid #000; }
+.entry-content > .blk:is(.bg-light, .bg-accent, .bg-dark) + .blk:is(.bg-light, .bg-accent, .bg-dark) { border-top: 0; }
+.blk.bg-accent { --muted: currentColor; --border: #000; }
+
+/* Hero ------------------------------------------------------------------------ */
+.hero { background-image: none; background-color: var(--accent); color: var(--accent-contrast); border-block: var(--lw) solid #000; }
+.hero.has-image { background-color: #000; color: #fff; }
+.entry-content > .blk-hero:first-child .hero { border-top: 0; }
+.w-narrow .hero, .w-wide .hero { border: var(--lw) solid #000; border-radius: var(--k-radius); box-shadow: 8px 8px 0 #000; }
+.hero-title { font-weight: 900; font-size: clamp(2.6rem, 7vw, 5.4rem); line-height: .98; letter-spacing: -.045em; }
+.hero-text { opacity: 1; }
+.hero .btn-primary, .hero .btn-primary:hover { background: #fff; color: #000; border-color: #000; }
+.hero.has-image .btn-primary { box-shadow: 4px 4px 0 var(--accent); }
+.hero.has-image .btn-primary:hover { box-shadow: 6px 6px 0 var(--accent); }
+
+/* Karten ------------------------------------------------------------------------- */
+.features.style-cards .feature, .post-card,
+body .bs-plan, body .bs-reviews.style-cards .bs-review, body .bs-events.layout-cards .bs-ev {
+  background: var(--surface); color: var(--text);
+  border: var(--lw) solid var(--line); border-radius: var(--k-radius);
+  box-shadow: var(--off) var(--off) 0 var(--shade);
+}
+.col > .blk.bg-light, .col > .blk.bg-accent, .col > .blk.bg-dark {
+  border: var(--lw) solid var(--line); border-radius: var(--k-radius); box-shadow: var(--off) var(--off) 0 var(--shade);
+}
+.col > .blk.bg-dark { border-color: #000; box-shadow: var(--off) var(--off) 0 var(--accent); }
+.features.style-cards .feature, .post-card { transition: transform .15s ease, box-shadow .15s ease; }
+.features.style-cards .feature:hover, .post-card:hover { transform: translate(-3px, -3px); box-shadow: calc(var(--off) + 3px) calc(var(--off) + 3px) 0 var(--shade); }
+.post-card-img { border-bottom: var(--lw) solid var(--line); }
+.post-card-cat { color: var(--accent-contrast); background: var(--accent); border: var(--lw) solid var(--line); border-radius: 4px; padding: 0 .4em; text-decoration: none; }
+.post-card h3 a:hover { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); }
+.feature-icon { background: var(--accent); border: var(--lw) solid var(--line); border-radius: var(--k-radius); }
+.post-terms .term { background: var(--surface); border: var(--lw) solid var(--line); font-weight: 700; }
+.post-terms .term:hover { background: var(--accent); color: var(--accent-contrast); }
+
+/* FAQ: gestapelte Kästen, der geöffnete bekommt einen Schatten in Akzentfarbe */
+.faq { display: grid; gap: .85rem; }
+.faq details, .faq details:first-child { border: var(--lw) solid var(--line); border-radius: var(--k-radius); background: var(--surface); padding: 0 1.2rem; box-shadow: 3px 3px 0 var(--shade); }
+.faq details[open] { box-shadow: var(--off) var(--off) 0 var(--accent); }
+.faq summary { font-weight: 800; }
+.faq summary::after { color: var(--text); font-weight: 700; }
+.faq summary:hover { color: inherit; }
+
+/* Bilder & Medien --------------------------------------------------------------- */
+figure.img.is-rounded img, img.is-rounded, .post-image img, .video-embed, .video-file { border: var(--lw) solid var(--line); border-radius: var(--k-radius); }
+figure.img.has-shadow img { box-shadow: var(--off) var(--off) 0 var(--shade); }
+.gallery figure { border: var(--lw) solid var(--line); border-radius: var(--k-radius); }
+blockquote.quote { border-left: 6px solid var(--line); }
+blockquote.quote.style-large::before { color: var(--text); }
+hr.divider { height: var(--lw); background: var(--line); }
+hr.divider.d-short { height: 6px; background: var(--accent); border: var(--lw) solid var(--line); border-radius: 0; }
+
+/* Formulare --------------------------------------------------------------------- */
+.cf-field input, .cf-field textarea, body .bs-form .cf-field select, .search-form input {
+  border: var(--lw) solid var(--line); border-radius: min(var(--k-radius), 8px); background: var(--surface); color: var(--text);
+}
+.cf-field input:focus, .cf-field textarea:focus, body .bs-form .cf-field select:focus, .search-form input:focus {
+  border-color: var(--line); box-shadow: 4px 4px 0 var(--accent);
+}
+.blk.bg-accent .cf-field input, .blk.bg-accent .cf-field textarea { border-color: #000; }
+.cf-check input { accent-color: #000; }
+
+/* Übersichten & Fußzeile ----------------------------------------------------------- */
+.pagination { border-top: var(--lw) solid var(--line); }
+.breadcrumbs a:hover { color: inherit; }
+.error-code { color: var(--accent); -webkit-text-stroke: 3px #000; text-shadow: 8px 8px 0 #000; }
+.site-footer { border-top: var(--lw) solid #000; }
+.footer-nav a:hover { color: var(--accent); }
+.footer-bottom { border-top-color: rgba(255, 255, 255, .25); opacity: 1; }
+
+/* Plugins ------------------------------------------------------------------------- */
+body .bs-plan.is-featured { border-color: var(--line); box-shadow: 9px 9px 0 var(--accent); }
+body .bs-ev-date { background: var(--accent); color: var(--accent-contrast); border: var(--lw) solid var(--line); border-radius: var(--k-radius); }
+body .bs-ev-date .d { color: inherit; }
+body .bs-tablist { border-bottom: var(--lw) solid var(--line); }
+body .bs-tab[aria-selected="true"] { border-bottom-color: var(--line); }
+body .bs-tabs.style-pills .bs-tab { border: var(--lw) solid var(--line); font-weight: 700; opacity: 1; }
+body .bs-tabs.style-pills .bs-tab[aria-selected="true"] { background: #000; color: #fff; border-color: #000; box-shadow: 3px 3px 0 var(--accent); }
+body .bs-sl-btn { border: var(--lw) solid var(--line); background: var(--surface); color: var(--text); box-shadow: 3px 3px 0 var(--shade); }
+body .bs-sl-btn:hover { color: var(--text); border-color: var(--line); background: var(--accent); }
+body .bs-sl-dot[aria-current="true"]::before { background: #000; }
+body .bs-table-scroll { border: var(--lw) solid var(--line); border-radius: var(--k-radius); }
+body .bs-hours-status { border: var(--lw) solid var(--line); background: var(--surface); }
+body .bs-map-frame { border: var(--lw) solid var(--line); border-radius: var(--k-radius); }
+/* Text in Akzentfarbe wird schwarz mit Akzent-Unterstrich (helle Akzentfarben bleiben so lesbar) */
+body .bs-table a, body .bs-map-links a {
+  color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 4px;
+}
+body .bs-events.layout-compact .bs-ev-cdate { color: var(--text); font-weight: 800; }
+body .bs-avatar, body .bs-c-badge { background: var(--accent); color: var(--accent-contrast); border: var(--lw) solid var(--line); }
+body .bs-lock-icon { background: var(--accent); color: var(--accent-contrast); border: var(--lw) solid var(--line); }
+body .bs-hours-table tr[data-days].is-today th::after { color: var(--accent-contrast); background: var(--accent); padding: .1em .4em; border-radius: 3px; }
+body .bs-plan-features .is-yes .bs-plan-ico { color: var(--text); }

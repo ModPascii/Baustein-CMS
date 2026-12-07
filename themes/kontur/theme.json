@@ -1,0 +1,8 @@
+{
+  "name": "Kontur",
+  "description": "Kräftig und verspielt: schwarze Konturen, harte Schatten und Buttons, die beim Klicken einrasten. Passt zu Werkstätten, Cafés, Agenturen und allem, was auffallen soll.",
+  "author": "Baustein CMS",
+  "version": "1.0",
+  "parent": "standard",
+  "preview": ["#ffffff", "#000000", "#ffcc00"]
+}
