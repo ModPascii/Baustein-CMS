@@ -51,7 +51,7 @@ admin_header('Dashboard', 'dashboard');
 </div>
 
 <?php if ($update): ?>
-  <div class="notice notice-success"><?= admin_icon('system') ?> <strong>Baustein CMS <?= e($update['version']) ?> ist verfügbar.</strong> Installiert ist Version <?= e(CMS_VERSION) ?>. <a href="<?= e(admin_url('system')) ?>#update">Ansehen und aktualisieren</a></div>
+  <div class="notice notice-info"><?= admin_icon('system') ?> <strong>Baustein CMS <?= e($update['version']) ?> ist verfügbar.</strong> Installiert ist Version <?= e(CMS_VERSION) ?>. <a href="<?= e(admin_url('system')) ?>#update">Ansehen und aktualisieren</a></div>
 <?php endif; ?>
 <?php if ($unread): ?>
   <div class="notice notice-info"><?= admin_icon('mail') ?> Du hast <strong><?= $unread ?> ungelesene Nachricht<?= $unread === 1 ? '' : 'en' ?></strong> aus dem Kontaktformular. <a href="<?= e(admin_url('messages', ['filter' => 'unread'])) ?>">Jetzt lesen</a></div>

@@ -12,6 +12,7 @@
 
 # Fertige ZIP-Dateien werden an Releases angehängt, nicht eingecheckt
 *.zip
+/dist/
 
 # Dateien von Betriebssystem und Editoren
 .DS_Store

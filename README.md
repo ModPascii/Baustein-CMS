@@ -413,12 +413,17 @@ Eigene Einstellungen speicherst du mit `set_setting('name', 'wert')` und liest s
 
 Dieser Abschnitt betrifft nur das Projekt auf GitHub, nicht deine Website.
 
-1. Versionsnummer in `core/bootstrap.php` **und** `install.php` erhöhen (z. B. `1.3.0`) und die Neuerungen in `CHANGELOG.md` eintragen.
-2. `php tools/build-release.php` ausführen. Das Skript prüft alle PHP-Dateien auf Fehler und legt `baustein-cms-1.3.0.zip` im Ordner über dem CMS ab, ohne Zugangsdaten, Datenbanken und hochgeladene Dateien.
-3. Änderungen auf GitHub hochladen (z. B. mit GitHub Desktop: *Commit* und *Push*).
-4. Auf GitHub unter **Releases → Draft a new release** den Tag `v1.3.0` anlegen, die Neuerungen aus `CHANGELOG.md` als Text einfügen, die ZIP-Datei anhängen und **Publish release** klicken.
+Veröffentlicht wird automatisch durch GitHub:
 
-Alle Installationen mit eingeschalteter Update-Suche sehen die neue Version innerhalb eines Tages. Ein Release mit dem Häkchen **Set as a pre-release** wird nicht verteilt. So kannst du eine Version vorher testen.
+1. Versionsnummer in `core/bootstrap.php` **und** `install.php` erhöhen (z. B. `1.3.0`).
+2. In `CHANGELOG.md` einen Abschnitt `## 1.3.0` mit den Neuerungen anlegen. Dieser Text erscheint als Update-Hinweis auf jeder Website.
+3. Die Änderungen nach `main` bringen, am besten über einen Pull Request.
+
+Bei jedem Pull Request prüft GitHub die Tests (`php tools/tests.php`) und alle PHP-Dateien (`.github/workflows/pruefen.yml`). Sobald auf `main` eine Versionsnummer landet, zu der es noch kein Release gibt, baut GitHub die ZIP und veröffentlicht das Release `v1.3.0` (`.github/workflows/veroeffentlichen.yml`). Ohne neue Versionsnummer wird nichts veröffentlicht.
+
+Alle Installationen mit eingeschalteter Update-Suche sehen die neue Version innerhalb eines Tages. Eine Versionsnummer mit Zusatz, z. B. `1.3.0-beta1`, wird als **Pre-release** veröffentlicht und nicht verteilt. So kannst du eine Version vorher testen.
+
+Zum Ausprobieren baut `php tools/build-release.php` die ZIP auch auf dem eigenen Computer.
 
 Die offizielle Update-Quelle steht als `CMS_UPDATE_SOURCE` in `core/bootstrap.php`.
 

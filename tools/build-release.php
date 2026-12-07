@@ -12,7 +12,8 @@
  *     Zugangsdaten, Datenbanken, Backups, hochgeladene Dateien und Entwickler-Dateien,
  *  4. gibt die SHA-256-Prüfsumme aus.
  *
- * Die ZIP hängst du auf GitHub an eine neue Veröffentlichung (Release) mit dem Tag v<version>.
+ * Auf GitHub erledigt das .github/workflows/veroeffentlichen.yml automatisch, sobald eine neue
+ * Versionsnummer auf „main“ landet. Von Hand ist das Skript nur noch zum Ausprobieren nötig.
  */
 if (PHP_SAPI !== 'cli') {
     exit;
@@ -38,10 +39,10 @@ if ($version === '' || $version !== $read('install.php')) {
 
 // Was nicht in die ZIP gehört
 $skip = function (string $rel): bool {
-    if (preg_match('~^(\.git|\.github|\.idea|\.vscode|tools|node_modules)(/|$)~', $rel)) {
+    if (preg_match('~^(\.git|\.github|\.claude|\.idea|\.vscode|tools|dist|node_modules)(/|$)~', $rel)) {
         return true;
     }
-    if (in_array($rel, ['config.php', '.gitignore', '.gitattributes', '.editorconfig'], true)) {
+    if (in_array($rel, ['config.php', '.gitignore', '.gitattributes', '.editorconfig', 'CLAUDE.md'], true)) {
         return true;
     }
     if (preg_match('~(^|/)(\.DS_Store|Thumbs\.db|desktop\.ini)$~i', $rel) || preg_match('~\.(sqlite|sqlite3|db|zip|log)$~i', $rel)) {

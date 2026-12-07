@@ -1,0 +1,24 @@
+# Prüft jeden Änderungsvorschlag (Pull Request): Tests, Syntax aller PHP-Dateien und eine Probe-ZIP.
+name: Prüfen
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP-Erweiterung „zip“ sicherstellen
+        run: php -m | grep -qix zip || (sudo apt-get update -q && sudo apt-get install -y -q php-zip)
+
+      - name: Tests
+        run: php tools/tests.php
+
+      - name: Syntax prüfen und Probe-ZIP bauen
+        run: php tools/build-release.php "$RUNNER_TEMP/probe"

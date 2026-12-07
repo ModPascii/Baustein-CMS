@@ -1,0 +1,93 @@
+# Veröffentlicht automatisch eine neue Version, sobald auf „main“ eine Versionsnummer landet,
+# zu der es noch kein Release gibt. Ohne neue Versionsnummer passiert nichts.
+#
+# Ablauf: Versionsnummer aus core/bootstrap.php lesen → Tests → ZIP bauen →
+# Neuerungen aus CHANGELOG.md („## X.Y.Z“) holen → Release vX.Y.Z mit der ZIP veröffentlichen.
+# Versionen mit Zusatz (z. B. 1.3.0-beta1) werden als Pre-release veröffentlicht und nicht an Websites verteilt.
+name: Veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veroeffentlichen
+  cancel-in-progress: false
+
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versionsnummer lesen
+        id: v
+        run: |
+          V=$(sed -n "s/^define('CMS_VERSION', '\([^']*\)');.*/\1/p" core/bootstrap.php)
+          if [ -z "$V" ]; then
+            echo "::error::Keine Versionsnummer in core/bootstrap.php gefunden."
+            exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          STATUS=$(gh release view "v$V" --json isDraft --jq .isDraft 2>/dev/null || echo fehlt)
+          if [ "$STATUS" = "false" ]; then
+            echo "Version $V ist schon veröffentlicht. Nichts zu tun."
+            echo "neu=nein" >> "$GITHUB_OUTPUT"
+          else
+            echo "Version $V wird veröffentlicht."
+            echo "neu=ja" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: PHP-Erweiterung „zip“ sicherstellen
+        if: steps.v.outputs.neu == 'ja'
+        run: php -m | grep -qix zip || (sudo apt-get update -q && sudo apt-get install -y -q php-zip)
+
+      - name: Tests
+        if: steps.v.outputs.neu == 'ja'
+        run: php tools/tests.php
+
+      - name: ZIP bauen
+        if: steps.v.outputs.neu == 'ja'
+        run: php tools/build-release.php dist
+
+      - name: Neuerungen aus CHANGELOG.md holen
+        if: steps.v.outputs.neu == 'ja'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          awk -v v="$V" '
+            /^## / { if (found) exit; if (substr($0, 4) == v || index($0, "## " v " ") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::warning::In CHANGELOG.md fehlt der Abschnitt „## $V“. Es wird ein kurzer Standardtext verwendet."
+            echo "Neue Version $V." > notes.md
+          fi
+          cat notes.md
+
+      - name: Release veröffentlichen
+        if: steps.v.outputs.neu == 'ja'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          # Ein liegengebliebener Entwurf aus einem abgebrochenen Lauf wird ersetzt
+          if [ "$(gh release view "v$V" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then
+            gh release delete "v$V" --yes
+          fi
+          case "$V" in
+            *-*) ART="--prerelease --latest=false" ;;
+            *)   ART="--latest" ;;
+          esac
+          gh release create "v$V" "dist/baustein-cms-$V.zip" \
+            --title "Baustein CMS $V" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA" \
+            $ART
+          echo "Veröffentlicht: https://github.com/$GH_REPO/releases/tag/v$V"
