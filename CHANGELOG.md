@@ -1,6 +1,6 @@
 # Änderungen
 
-## Nächste Version (noch nicht veröffentlicht)
+## 1.2.1
 
 - Der Hinweis „Neue Version verfügbar“ in der Übersicht bleibt jetzt stehen. Bisher verschwand er nach ein paar Sekunden.
 
