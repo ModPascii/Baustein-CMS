@@ -7,7 +7,7 @@
  */
 defined('CMS') or exit;
 
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 /** Prüfen, ob die Datenbank aktuell ist, und sie bei Bedarf aktualisieren */
 function maybe_migrate(): void
@@ -23,6 +23,9 @@ function run_migrations(int $from): void
 {
     if ($from < 2) {
         migrate_to_2();
+    }
+    if ($from < 3) {
+        migrate_to_3();
     }
     q('DELETE FROM {settings} WHERE name = ?', ['db_version']);
     q('INSERT INTO {settings} (name, val) VALUES (?, ?)', ['db_version', (string) DB_VERSION]);
@@ -164,4 +167,10 @@ function migrate_to_2(): void
             q('INSERT INTO {settings} (name, val) VALUES (?, ?)', [$name, $val]);
         }
     }
+}
+
+/** Version 3: Darstellung der Verwaltung (hell, dunkel oder wie das Gerät) je Benutzer */
+function migrate_to_3(): void
+{
+    db_add_column('users', 'admin_theme', "VARCHAR(10) NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''");
 }

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.2.2
+
+**Dunkle Darstellung für den Verwaltungsbereich**
+- Oben rechts gibt es jetzt ein Mond-Symbol. Damit schaltest du die Verwaltung auf dunkel um, mit der Sonne wieder auf hell. Das schont abends die Augen.
+- Unter *Mein Profil → Darstellung der Verwaltung* kannst du auch „Wie mein Gerät“ wählen. Dann wechselt die Verwaltung automatisch mit der Einstellung deines Computers oder Handys.
+- Die Wahl gilt nur für dich. Jede Person im Team stellt das für sich selbst ein.
+- Deine Website sieht für Besucher genauso aus wie vorher. Auch die Vorschau beim Bearbeiten von Seiten und Beiträgen zeigt sie unverändert.
+
 ## 1.2.1
 
 - Der Hinweis „Neue Version verfügbar“ in der Übersicht bleibt jetzt stehen. Bisher verschwand er nach ein paar Sekunden.

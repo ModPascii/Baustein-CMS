@@ -33,6 +33,18 @@ require_login();
 remember_site_origin();
 do_action('admin_init');
 
+// Hell/Dunkel umschalten. Betrifft nur die Verwaltung, deshalb bleibt der Seiten-Cache der Website unberührt.
+if ($p === 'theme') {
+    if (is_post()) {
+        csrf_check();
+        $saved = set_admin_theme((string) ($_POST['theme'] ?? ''));
+        if (($_POST['js'] ?? '') === '1') {
+            json_response(['ok' => $saved], $saved ? 200 : 400);
+        }
+    }
+    redirect(safe_admin_redirect((string) ($_POST['back'] ?? '')));
+}
+
 // Nach jeder Änderung im Verwaltungsbereich den Seiten-Cache leeren, damit Besucher sofort den neuen Stand sehen
 if (is_post()) {
     register_shutdown_function('page_cache_clear');

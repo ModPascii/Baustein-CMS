@@ -48,6 +48,12 @@ if (is_post()) {
         }
     }
 
+    if ($action === 'admin_theme') {
+        set_admin_theme((string) ($_POST['admin_theme'] ?? ''));
+        flash('success', 'Darstellung gespeichert.');
+        redirect(admin_url('profile') . '#darstellung');
+    }
+
     if ($action === 'profile') {
         $display = trim((string) ($_POST['display_name'] ?? ''));
         $email = trim((string) ($_POST['email'] ?? ''));
@@ -109,6 +115,24 @@ admin_header('Mein Profil', '');
     <div class="field"><label for="new_password2">Wiederholen</label><input type="password" id="new_password2" name="new_password2" minlength="8" autocomplete="new-password"></div>
   </div>
   <p class="muted small">Leer lassen, wenn du das Passwort nicht ändern möchtest.</p>
+  <div class="form-actions"><button class="btn btn-primary">Speichern</button></div>
+</form>
+
+<form method="post" class="card narrow-card" id="darstellung">
+  <h2 class="card-title"><?= admin_icon('moon') ?> Darstellung der Verwaltung</h2>
+  <?= csrf_field() ?>
+  <input type="hidden" name="action" value="admin_theme">
+  <p class="muted">Gilt nur für diesen Verwaltungsbereich und nur für dich. Deine Website sieht für Besucher weiterhin genauso aus wie vorher.</p>
+  <div class="theme-choice">
+    <?php foreach (admin_theme_names() as $key => $label): ?>
+      <label class="theme-option">
+        <input type="radio" name="admin_theme" value="<?= e($key) ?>"<?= admin_theme($me) === $key ? ' checked' : '' ?>>
+        <span class="to-demo to-<?= e($key) ?>" aria-hidden="true"><i></i><b></b></span>
+        <span class="to-label"><?= e($label) ?></span>
+      </label>
+    <?php endforeach; ?>
+  </div>
+  <p class="muted small">„Wie mein Gerät“ folgt der Einstellung deines Computers oder Handys, zum Beispiel abends automatisch dunkel. Schnell umschalten kannst du auch mit dem Mond-Symbol oben rechts.</p>
   <div class="form-actions"><button class="btn btn-primary">Speichern</button></div>
 </form>
 
