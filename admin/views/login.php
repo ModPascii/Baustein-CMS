@@ -50,6 +50,7 @@ $flashes = take_flashes();
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Anmelden ‹ <?= e(site_name()) ?></title>
+<?= admin_theme_script(true) ?>
 <link rel="stylesheet" href="<?= e(base_path()) ?>/admin/assets/admin.css?v=<?= e(CMS_VERSION . '-' . @filemtime(dirname(__DIR__) . '/assets/admin.css')) ?>">
 </head>
 <body class="login-page">

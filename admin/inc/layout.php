@@ -32,8 +32,56 @@ function admin_icon(string $name): string
         'history' => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/>',
         'shield' => '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
         'trash' => '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+        'moon' => '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+        'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     ][$name] ?? '<circle cx="12" cy="12" r="8"/>';
     return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
+}
+
+/** Darstellung der Verwaltung: hell, dunkel oder wie das Gerät (Handy/Computer) eingestellt ist */
+function admin_theme_names(): array
+{
+    return ['light' => 'Hell', 'dark' => 'Dunkel', 'auto' => 'Wie mein Gerät'];
+}
+
+/** Gewählte Darstellung eines Benutzers (Standard: hell) */
+function admin_theme(?array $u = null): string
+{
+    $u = $u ?? current_user();
+    $t = (string) ($u['admin_theme'] ?? '');
+    return isset(admin_theme_names()[$t]) ? $t : 'light';
+}
+
+/** Darstellung für den angemeldeten Benutzer speichern */
+function set_admin_theme(string $theme): bool
+{
+    $u = current_user();
+    if (!$u || !isset(admin_theme_names()[$theme])) {
+        return false;
+    }
+    q('UPDATE {users} SET admin_theme = ? WHERE id = ?', [$theme, $u['id']]);
+    return true;
+}
+
+/** Attribute für <html>: Die dunkle Darstellung steht so schon fest, bevor die Seite gezeichnet wird */
+function admin_theme_attr(string $theme): string
+{
+    return ' data-theme="' . e($theme) . '"' . ($theme === 'dark' ? ' class="dark"' : '');
+}
+
+/**
+ * Kleines Skript für den <head>. Bei „Wie mein Gerät“ schaltet es mit dem Gerät um.
+ * $remembered: Auf der Anmeldeseite ist noch niemand angemeldet. Dort gilt die zuletzt
+ * in diesem Browser gewählte Darstellung.
+ */
+function admin_theme_script(bool $remembered = false): string
+{
+    return '<script>(function(d){'
+        . ($remembered ? 'try{var s=localStorage.getItem("bs-admin-theme");if(s==="dark"||s==="auto")d.setAttribute("data-theme",s)}catch(e){}' : '')
+        . 'var m=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;'
+        . 'function a(){var t=d.getAttribute("data-theme");d.classList.toggle("dark",t==="dark"||(t==="auto"&&!!m&&m.matches))}'
+        . 'a();if(m&&m.addEventListener)m.addEventListener("change",a);window.bsApplyTheme=a'
+        . '})(document.documentElement)</script>';
 }
 
 function admin_nav(): array
@@ -66,13 +114,15 @@ function admin_header(string $title, string $active = '', array $opts = []): voi
 {
     $u = current_user();
     $bodyClass = $opts['body_class'] ?? '';
+    $theme = admin_theme($u);
     ?><!doctype html>
-<html lang="de">
+<html lang="de"<?= admin_theme_attr($theme) ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($title) ?> ‹ <?= e(site_name()) ?> – Baustein CMS</title>
+<?= admin_theme_script() ?>
 <link rel="stylesheet" href="<?= e(base_path()) ?>/admin/assets/admin.css?v=<?= e(CMS_VERSION . '-' . @filemtime(__DIR__ . '/../assets/admin.css')) ?>">
 <?php do_action('admin_head'); ?>
 </head>
@@ -108,6 +158,11 @@ function admin_header(string $title, string $active = '', array $opts = []): voi
         <?php if (!empty($opts['actions'])) {
             echo $opts['actions'];
         } ?>
+        <form method="post" action="<?= e(admin_url('theme')) ?>" class="theme-toggle">
+          <?= csrf_field() ?>
+          <input type="hidden" name="back" value="<?= e((string) ($_SERVER['REQUEST_URI'] ?? '')) ?>">
+          <button class="icon-btn" name="theme" value="<?= $theme === 'dark' ? 'light' : 'dark' ?>" title="Hell / Dunkel umschalten" aria-label="Hell / Dunkel umschalten"><span class="tt-moon"><?= admin_icon('moon') ?></span><span class="tt-sun"><?= admin_icon('sun') ?></span></button>
+        </form>
         <div class="usermenu">
           <a href="<?= e(admin_url('profile')) ?>" class="user-link" title="Mein Profil"><span class="avatar"><?= e(strtoupper(function_exists('mb_substr') ? mb_substr(user_name($u), 0, 1) : substr(user_name($u), 0, 1))) ?></span><span class="uname"><?= e(user_name($u)) ?></span></a>
           <a href="<?= e(admin_url('logout', ['_csrf' => csrf_token()])) ?>" class="icon-btn" title="Abmelden"><?= admin_icon('logout') ?></a>

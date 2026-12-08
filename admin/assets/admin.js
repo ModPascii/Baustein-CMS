@@ -65,6 +65,28 @@
       if (!d.contains(e.target)) d.removeAttribute('open');
     });
   });
+  /* Hell / Dunkel -------------------------------------------------------- */
+  // Die Wahl auch im Browser merken, damit schon die Anmeldeseite passend aussieht
+  var htmlEl = document.documentElement;
+  try { localStorage.setItem('bs-admin-theme', htmlEl.getAttribute('data-theme') || 'light'); } catch (err) { /* privates Fenster */ }
+  document.querySelectorAll('form.theme-toggle').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var next = htmlEl.classList.contains('dark') ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      htmlEl.classList.toggle('dark', next === 'dark');
+      try { localStorage.setItem('bs-admin-theme', next); } catch (err) { /* privates Fenster */ }
+      var radio = document.querySelector('input[name="admin_theme"][value="' + next + '"]');
+      if (radio) radio.checked = true;
+      var fd = new FormData(form);
+      fd.set('theme', next);
+      fd.set('js', '1');
+      fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); })
+        .catch(function () { toast('Die Darstellung konnte nicht gespeichert werden. Bitte lade die Seite neu.', true); });
+    });
+  });
+
   setTimeout(function () {
     document.querySelectorAll('.content > .notice-success').forEach(function (n) {
       n.style.transition = 'opacity .4s'; n.style.opacity = '0';

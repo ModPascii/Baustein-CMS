@@ -29,6 +29,7 @@ Ein schlankes, kostenloses Content-Management-System zum Selbsthosten. Es funkti
 - **Themes und Plugins als ZIP hochladen**
 - **Benutzer** mit den Rollen *Administrator* und *Redakteur*
 - **Zwei-Faktor-Anmeldung** mit jeder Authenticator-App
+- **Heller oder dunkler Verwaltungsbereich**, auf Wunsch automatisch wie dein Gerät
 - **Passwort vergessen?** Ein Link per E-Mail genügt.
 - **Datenschutzfreundlich:** keine externen Schriften und keine Cookies für Besucher. YouTube- und Vimeo-Videos laden erst nach einem Klick.
 
@@ -99,7 +100,7 @@ Ohne diese Regeln läuft das CMS trotzdem. Die Adressen sehen dann aber so aus: 
 | **Benutzer** | Weitere Personen einladen (Administrator oder Redakteur) |
 | **Einstellungen** | *Allgemein* (Startseite, Blog, Cache, Statistik), *E-Mail* und *Weiterleitungen* |
 | **Backup & Update** | Backups herunterladen, Updates einspielen, Server-Infos |
-| **Mein Profil** | Name, Passwort und Zwei-Faktor-Anmeldung |
+| **Mein Profil** | Name, Passwort, Darstellung (hell/dunkel) und Zwei-Faktor-Anmeldung |
 
 **Rollen:** *Redakteure* dürfen Seiten, Beiträge, Abschnitte, Kategorien, Medien und Menüs bearbeiten. Design, Plugins, Benutzer, Einstellungen, Nachrichten, Statistik sowie Backup & Update sind für sie gesperrt. Auch den Block „HTML“ dürfen nur Administratoren einfügen oder ändern.
 
@@ -130,6 +131,14 @@ Unter **Mein Profil → Zwei-Faktor-Anmeldung** richtest du sie in einer Minute 
 3. Die **8 Notfall-Codes** ausdrucken oder sicher speichern. Jeder Code funktioniert genau einmal, falls das Handy weg ist.
 
 Hast du dich ausgesperrt, kann ein anderer Administrator sie unter *Benutzer → (Person bearbeiten) → Zwei-Faktor-Anmeldung ausschalten* abschalten.
+
+### Dunkle Darstellung
+
+Oben rechts im Verwaltungsbereich schaltet das **Mond-Symbol** auf dunkel um, die **Sonne** wieder auf hell. Die Wahl gilt nur für dich und wird gespeichert, auch für die Anmeldeseite.
+
+Unter **Mein Profil → Darstellung der Verwaltung** gibt es zusätzlich **Wie mein Gerät**: Dann folgt die Verwaltung der Einstellung deines Computers oder Handys, zum Beispiel abends automatisch dunkel.
+
+Deine Website ändert sich dadurch nicht. Auch die **Vorschau im Editor** zeigt die Seite weiterhin genau so, wie Besucher sie sehen. Bilder behalten im Editor und in der Mediathek ihren hellen Hintergrund, damit dunkle Logos gut sichtbar bleiben.
 
 ### Unterseiten
 

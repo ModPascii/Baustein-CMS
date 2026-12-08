@@ -32,6 +32,7 @@ if ($user && is_post()) {
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Neues Passwort ‹ <?= e(site_name()) ?></title>
+<?= admin_theme_script(true) ?>
 <link rel="stylesheet" href="<?= e(base_path()) ?>/admin/assets/admin.css?v=<?= e(CMS_VERSION . '-' . @filemtime(dirname(__DIR__) . '/assets/admin.css')) ?>">
 </head>
 <body class="login-page">

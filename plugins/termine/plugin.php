@@ -384,7 +384,7 @@ function bs_ev_render(array $d): string
  * ------------------------------------------------------------------------- */
 add_action('admin_head', function () {
     if (($_GET['p'] ?? '') === 'plugin' && ($_GET['slug'] ?? '') === 'termine') {
-        echo '<style>.ev-form input[type=date],.ev-form input[type=time]{width:100%;padding:8px 11px;border:1px solid var(--border-strong);border-radius:8px;font:14px/1.4 var(--font);color:var(--text);background:#fff}'
+        echo '<style>.ev-form input[type=date],.ev-form input[type=time]{width:100%;padding:8px 11px;border:1px solid var(--border-strong);border-radius:8px;font:14px/1.4 var(--font);color:var(--text);background:var(--field,#fff)}'
             . '.ev-form .form-row{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){.ev-form .form-row{grid-template-columns:1fr 1fr}}'
             . '.ev-past td{opacity:.65}.ev-copy{display:flex;gap:8px;align-items:center}.ev-copy input{flex:1;min-width:0}</style>';
     }

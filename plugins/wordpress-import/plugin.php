@@ -1622,15 +1622,15 @@ add_admin_page('wordpress-import', 'WordPress-Import', function () {
       .wpi-steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none;counter-reset:s}
       .wpi-steps li{counter-increment:s;display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;font-size:13px}
       .wpi-steps li::before{content:counter(s);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border)}
-      .wpi-steps li.is-active{color:var(--text)}.wpi-steps li.is-active::before{background:var(--primary);border-color:var(--primary);color:#fff}
-      .wpi-steps li.is-done::before{content:"✓";background:#e7f6ec;color:#177245;border-color:#bfe5cc}
+      .wpi-steps li.is-active{color:var(--text)}.wpi-steps li.is-active::before{background:var(--primary-fill,var(--primary));border-color:var(--primary-fill,var(--primary));color:var(--on-primary,#fff)}
+      .wpi-steps li.is-done::before{content:"✓";background:var(--success-soft);color:var(--success);border-color:var(--success-soft)}
       .wpi-steps li + li::after{content:none}
       .wpi-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 6px}
       .wpi-facts div{border:1px solid var(--border);border-radius:10px;padding:10px 12px}.wpi-facts b{display:block;font-size:20px}
       .wpi-bar{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden;border:1px solid var(--border);margin:14px 0 8px}
       .wpi-bar span{display:block;height:100%;width:0;background:var(--primary);transition:width .3s}
       .wpi-list{margin:6px 0 0;padding-left:20px}.wpi-list li{margin:3px 0}
-      .wpi-upload input[type=file]{font:inherit;font-size:14px;max-width:100%;padding:14px;border:1px dashed var(--border-strong);border-radius:10px;width:100%;background:#fff}
+      .wpi-upload input[type=file]{font:inherit;font-size:14px;max-width:100%;padding:14px;border:1px dashed var(--border-strong);border-radius:10px;width:100%;background:var(--field,#fff)}
     </style>
     <ol class="wpi-steps">
       <li class="<?= $phase === '' ? 'is-active' : 'is-done' ?>">Datei hochladen</li>
