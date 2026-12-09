@@ -134,7 +134,7 @@ Hast du dich ausgesperrt, kann ein anderer Administrator sie unter *Benutzer →
 
 ### Hinweis „Erstellt mit Baustein CMS“
 
-Ganz unten auf jeder Seite deiner Website steht in kleiner Schrift *Erstellt mit Baustein CMS · © 2026 Pascii*. Der Hinweis steht auch unten in der Verwaltung und auf der Anmeldeseite.
+Ganz unten auf jeder Seite deiner Website steht in kleiner Schrift *Erstellt mit Baustein CMS · © 2026 Pascii*. Der Hinweis steht auch unten in der Verwaltung und auf der Anmeldeseite. „Baustein CMS“ führt zur Projektseite auf GitHub, „Pascii“ zum GitHub-Profil des Entwicklers.
 
 - Er passt sich dem Design an: Er erscheint am Ende der Fußzeile und übernimmt deren Farben.
 - Er gehört fest zu Baustein CMS. Du kannst ihn im Verwaltungsbereich nicht ändern oder ausblenden, auch nicht mit einem anderen Theme oder mit „Eigenem CSS“.

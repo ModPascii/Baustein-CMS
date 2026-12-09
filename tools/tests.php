@@ -127,6 +127,8 @@ check('automatische Prüfung ohne Quelle', setting('update_cache') !== '' && upd
 /* Hinweis „Erstellt mit Baustein CMS · © Pascii“ ---------------------------------- */
 $credit = cms_credit_html();
 check('Hinweis nennt Baustein CMS und Pascii', strpos($credit, 'Baustein CMS') !== false && strpos($credit, 'Pascii') !== false && strpos($credit, '©') !== false);
+check('Pascii verlinkt auf das GitHub-Profil', strpos($credit, '<a href="https://github.com/ModPascii" ') !== false && strpos($credit, '>Pascii</a>') !== false);
+check('Baustein CMS verlinkt auf die Projektseite', strpos($credit, '<a href="https://github.com/ModPascii/baustein-cms" ') !== false);
 check('Copyright-Jahr 2026', cms_credit_years(2026) === '2026');
 check('Copyright-Zeitraum ab 2027', cms_credit_years(2028) === '2026–2028');
 $page = '<html><body><main><article><footer>Autor</footer></article></main>'

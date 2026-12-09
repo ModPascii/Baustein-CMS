@@ -10,6 +10,7 @@
 defined('CMS') or exit;
 
 const CMS_AUTHOR = 'Pascii';
+const CMS_AUTHOR_URL = 'https://github.com/ModPascii';
 const CMS_HOMEPAGE = 'https://github.com/ModPascii/baustein-cms';
 const CMS_CREDIT_SINCE = 2026;
 
@@ -20,14 +21,8 @@ function cms_credit_years(?int $year = null): string
     return $year > CMS_CREDIT_SINCE ? CMS_CREDIT_SINCE . '–' . $year : (string) CMS_CREDIT_SINCE;
 }
 
-/** Der Hinweis als reiner Text */
-function cms_credit_text(): string
-{
-    return 'Erstellt mit Baustein CMS · © ' . cms_credit_years() . ' ' . CMS_AUTHOR;
-}
-
 /**
- * Der Hinweis als HTML.
+ * Der Hinweis als HTML. „Baustein CMS“ führt zur Projektseite, „Pascii“ zum GitHub-Profil.
  * Die Angaben im style-Attribut sind mit !important versehen. So kann auch „Eigenes CSS“
  * unter Design den Hinweis nicht ausblenden, verschieben oder unsichtbar machen.
  * Die Farbe kommt aus der Umgebung, damit er in hellen und dunklen Designs lesbar ist.
@@ -52,9 +47,13 @@ function cms_credit_html(): string
     $link = $lock(['display' => 'inline', 'font-size' => '13px', 'text-decoration' => 'underline',
         'text-underline-offset' => '2px'] + $visible);
 
+    $a = static function (string $url, string $label) use ($link): string {
+        return '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" style="' . $link . '">'
+            . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a>';
+    };
+
     return '<div class="bs-credit" style="' . $box . '"><span style="' . $text . '">Erstellt mit '
-        . '<a href="' . htmlspecialchars(CMS_HOMEPAGE, ENT_QUOTES, 'UTF-8') . '" style="' . $link . '">Baustein CMS</a>'
-        . ' · © ' . cms_credit_years() . ' ' . htmlspecialchars(CMS_AUTHOR, ENT_QUOTES, 'UTF-8') . '</span></div>';
+        . $a(CMS_HOMEPAGE, 'Baustein CMS') . ' · © ' . cms_credit_years() . ' ' . $a(CMS_AUTHOR_URL, CMS_AUTHOR) . '</span></div>';
 }
 
 /**
