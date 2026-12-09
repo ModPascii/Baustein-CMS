@@ -27,9 +27,17 @@ function set_setting(string $n, $v): void
     $GLOBALS['TEST_SETTINGS'][$n] = (string) $v;
 }
 
+function base_path(): string
+{
+    return '';
+}
+
 $root = dirname(__DIR__);
 require $root . '/core/updates.php';
 require $root . '/core/credit.php';
+require $root . '/core/social.php';
+require $root . '/core/redirects.php';
+require $root . '/core/media.php';
 
 $ok = 0;
 $fail = 0;
@@ -138,6 +146,50 @@ $page = '<html><body><p>Ohne Fußzeile</p></BODY></html>';
 check('Hinweis vor </body>, wenn das Theme keine Fußzeile hat', insert_cms_credit($page) === '<html><body><p>Ohne Fußzeile</p>' . $credit . '</BODY></html>');
 check('Hinweis auch ohne </body>', insert_cms_credit('<p>Nur Text</p>') === '<p>Nur Text</p>' . $credit);
 check('Hinweis genau einmal', substr_count(insert_cms_credit('<body><footer class="site-footer"></footer></body>'), 'bs-credit') === 1);
+
+/* Social Media: Eingaben in vollständige Adressen umwandeln ------------------------ */
+check('Instagram mit @name', social_link_normalize('instagram', '@baeckerei.sonne') === 'https://www.instagram.com/baeckerei.sonne');
+check('Adresse ohne https://', social_link_normalize('facebook', 'facebook.com/baeckerei') === 'https://facebook.com/baeckerei');
+check('vollständige Adresse bleibt', social_link_normalize('youtube', 'https://www.youtube.com/@kanal') === 'https://www.youtube.com/@kanal');
+check('WhatsApp-Nummer ohne Ländervorwahl', social_link_normalize('whatsapp', '0170 123 45 67') === 'https://wa.me/491701234567');
+check('WhatsApp-Nummer mit +41', social_link_normalize('whatsapp', '+41 79 123 45 67') === 'https://wa.me/41791234567');
+check('WhatsApp-Nummer mit 0043', social_link_normalize('whatsapp', '0043 664 1234567') === 'https://wa.me/436641234567');
+check('Unsinn wird abgelehnt', social_link_normalize('instagram', 'nur text') === '');
+check('javascript: wird abgelehnt', social_link_normalize('instagram', 'javascript:alert(1)') === '');
+check('Anführungszeichen werden abgelehnt', social_link_normalize('x', 'https://x.com/a"onmouseover=1') === '');
+check('unbekanntes Netzwerk', social_link_normalize('myspace', 'https://myspace.com/a') === '');
+check('leeres Feld', social_link_normalize('instagram', '  ') === '');
+check('Symbol ist SVG', strpos(social_icon('instagram'), '<svg') === 0 && social_icon('gibtsnicht') === '');
+
+/* Seite nicht gefunden ----------------------------------------------------------- */
+check('normale Adresse wird gezählt', !not_found_ignored('ueber-uns-alt'));
+check('WordPress-Suche wird ignoriert', not_found_ignored('wp-login.php') && not_found_ignored('blog/wp-admin/install.php'));
+check('.env und PHP werden ignoriert', not_found_ignored('.env') && not_found_ignored('alt/index.php') && not_found_ignored('backup.zip'));
+check('Bilder werden gezählt', !not_found_ignored('uploads/2025/01/foto.jpg'));
+check('Herkunft: eigene Seite als Pfad', not_found_referrer('https://www.baeckerei.de/kontakt?x=1', 'www.baeckerei.de:443') === '/kontakt');
+check('Herkunft: fremde Seite nur mit Namen', not_found_referrer('https://www.google.de/search?q=geheim', 'baeckerei.de') === 'google.de');
+check('Herkunft: leer', not_found_referrer('', 'baeckerei.de') === '');
+$routes = ['ueber-uns', 'kontakt', 'blog/hallo-welt', 'impressum'];
+check('Vorschlag bei Tippfehler', suggest_redirect_target('ueber-un', $routes) === '/ueber-uns');
+check('Vorschlag bei alter Endung', suggest_redirect_target('kontakt.html', $routes) === '/kontakt');
+check('Vorschlag für alten Blog-Pfad', suggest_redirect_target('2019/05/hallo-welt', $routes) === '/blog/hallo-welt');
+check('kein Vorschlag ohne Ähnlichkeit', suggest_redirect_target('preisliste', $routes) === '');
+
+/* Bearbeitete Bilder bekommen eine neue Adresse ----------------------------------- */
+set_setting('media_versions', json_encode(['uploads/2026/12/a.jpg' => 123]));
+unset($GLOBALS['BS_MEDIA_VERSIONS']);
+check('Version des Bildes', media_version('uploads/2026/12/a.jpg') === '123');
+check('Version auch für kleinere Fassungen', media_version('uploads/2026/12/sizes/a.jpg-480.webp') === '123');
+check('unbearbeitetes Bild ohne Version', media_version('uploads/2026/12/b.jpg') === '' && media_version('uploads/2026/12/sizes/b.jpg-480.webp') === '');
+media_version_set('uploads/2026/12/b.jpg', 456);
+media_version_set('uploads/2026/12/a.jpg', null);
+unset($GLOBALS['BS_MEDIA_VERSIONS']);
+check('Version setzen und entfernen', media_version('uploads/2026/12/b.jpg') === '456' && media_version('uploads/2026/12/a.jpg') === '');
+for ($i = 0; $i < 510; $i++) {
+    media_version_set('uploads/x/' . $i . '.jpg', $i);
+}
+check('höchstens 500 Versionen', count(media_versions()) === 500 && media_version('uploads/x/509.jpg') === '509' && media_version('uploads/x/0.jpg') === '');
+check('GIF und SVG lassen sich nicht bearbeiten', !media_can_edit(['path' => 'uploads/a.gif']) && !media_can_edit(['path' => 'uploads/a.svg']));
 
 echo "$ok Tests bestanden, $fail fehlgeschlagen\n";
 exit($fail > 0 ? 1 : 0);

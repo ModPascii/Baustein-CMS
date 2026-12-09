@@ -41,7 +41,11 @@
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function mediaUrl(src) {
     if (!src) return '';
-    return /^(https?:)?\/\//i.test(src) ? src : (BS.base || '') + '/' + String(src).replace(/^\/+/, '');
+    if (/^(https?:)?\/\//i.test(src)) return src;
+    src = String(src).replace(/^\/+/, '');
+    // Bearbeitete Bilder bekommen eine neue Adresse, damit nicht das alte Bild aus dem Browser-Speicher erscheint
+    var v = BS.mediaVersions && BS.mediaVersions[src];
+    return (BS.base || '') + '/' + src + (v ? '?v=' + v : '');
   }
   function stripTags(s) {
     var d = document.createElement('div');

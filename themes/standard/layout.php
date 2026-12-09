@@ -43,6 +43,7 @@ $searchUrl = url('suche');
     <div class="footer-brand">
       <strong><?= e(site_name()) ?></strong>
       <?php if (site_tagline() !== ''): ?><span><?= e(site_tagline()) ?></span><?php endif; ?>
+      <?= social_links_html() ?>
     </div>
     <nav class="footer-nav" aria-label="Fußzeile"><?= nav_menu('footer', 'menu') ?></nav>
   </div>

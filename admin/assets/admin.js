@@ -65,6 +65,31 @@
       if (!d.contains(e.target)) d.removeAttribute('open');
     });
   });
+  /* Mehrfach-Auswahl in Listen (Seiten, Beiträge, Abschnitte) ------------- */
+  document.querySelectorAll('form[data-bulk]').forEach(function (form) {
+    var boxes = document.querySelectorAll('input[type=checkbox][form="' + form.id + '"]');
+    var all = document.querySelector('[data-bulk-all]');
+    var count = form.querySelector('.bulk-count');
+    var select = form.querySelector('select');
+    var button = form.querySelector('button');
+    function update() {
+      var n = 0;
+      boxes.forEach(function (b) { if (b.checked) n++; b.closest('tr').classList.toggle('is-selected', b.checked); });
+      count.textContent = n === 0 ? 'Nichts ausgewählt' : (n === 1 ? '1 ausgewählt' : n + ' ausgewählt');
+      form.classList.toggle('has-selection', n > 0);
+      button.disabled = n === 0 || select.value === '';
+      if (all) { all.checked = n > 0 && n === boxes.length; all.indeterminate = n > 0 && n < boxes.length; }
+    }
+    boxes.forEach(function (b) { b.addEventListener('change', update); });
+    if (all) all.addEventListener('change', function () { boxes.forEach(function (b) { b.checked = all.checked; }); update(); });
+    select.addEventListener('change', update);
+    form.addEventListener('submit', function (e) {
+      var n = form.querySelector('.bulk-count').textContent;
+      if (select.value === 'delete' && !window.confirm(n + ': endgültig löschen? Das kann nicht rückgängig gemacht werden.')) e.preventDefault();
+    });
+    update();
+  });
+
   /* Hell / Dunkel -------------------------------------------------------- */
   // Die Wahl auch im Browser merken, damit schon die Anmeldeseite passend aussieht
   var htmlEl = document.documentElement;
@@ -252,7 +277,10 @@
         (navigator.clipboard ? navigator.clipboard.writeText(full) : Promise.reject()).then(function () { toast('Adresse kopiert.'); }, function () { document.execCommand('copy'); toast('Adresse kopiert.'); });
       } }, ['Kopieren'])])
     ]));
-    this.detail.appendChild(h('button', { type: 'button', class: 'btn btn-ghost btn-sm danger', onclick: function () {
+    var editBtn = item.editable && window.BSImageEditor ? h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: function () {
+      window.BSImageEditor.open(item, { onSaved: function (saved, asCopy) { self.edited(item, saved, asCopy); } });
+    } }, ['Zuschneiden & drehen']) : null;
+    var delBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm danger', onclick: function () {
       if (!window.confirm('„' + item.name + '“ endgültig löschen?\nFalls die Datei auf einer Seite verwendet wird, fehlt sie dort danach.')) return;
       postApi('delete', { id: item.id }).then(function (res) {
         if (res.error) return toast(res.error, true);
@@ -264,7 +292,34 @@
         self.renderGrid();
         toast('Datei gelöscht.');
       });
-    } }, ['Endgültig löschen']));
+    } }, ['Endgültig löschen']);
+    this.detail.appendChild(h('div', { class: 'ml-detail-actions' }, [editBtn, delBtn]));
+  };
+
+  // Nach dem Bearbeiten: Bild ersetzen oder die Kopie vorne einfügen und auswählen
+  MediaLibrary.prototype.edited = function (item, saved, asCopy) {
+    var self = this;
+    if (asCopy) {
+      this.items.unshift(saved);
+    } else {
+      this.items = this.items.map(function (i) { return i.id === saved.id ? saved : i; });
+    }
+    var wasSelected = this.selected.some(function (s) { return s.id === item.id; });
+    if (this.opts.mode === 'select') {
+      if (asCopy) {
+        this.selected = this.opts.multiple ? this.selected.concat([saved]) : [saved];
+      } else if (wasSelected) {
+        this.selected = this.selected.map(function (s) { return s.id === saved.id ? saved : s; });
+      }
+      if (this.opts.onChange) this.opts.onChange(this.selected);
+    }
+    this.active = saved;
+    this.renderGrid();
+    this.renderDetail(saved);
+    if (asCopy) {
+      var first = self.grid.querySelector('.ml-item');
+      if (first) first.scrollIntoView({ block: 'nearest' });
+    }
   };
 
   MediaLibrary.prototype.upload = function (files) {

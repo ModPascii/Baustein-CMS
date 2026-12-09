@@ -49,6 +49,7 @@ require_once __DIR__ . '/redirects.php';
 require_once __DIR__ . '/forms.php';
 require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/theme.php';
+require_once __DIR__ . '/social.php';
 require_once __DIR__ . '/cache.php';
 require_once __DIR__ . '/stats.php';
 require_once __DIR__ . '/plugins.php';

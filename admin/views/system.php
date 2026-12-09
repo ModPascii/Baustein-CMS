@@ -35,6 +35,13 @@ if (is_post()) {
             flash('success', 'Backup erstellt (' . human_filesize((int) filesize($file)) . '). Lade es herunter und bewahre es an einem sicheren Ort auf.');
             redirect(admin_url('system', ['neu' => basename($file)]));
         }
+        if ($action === 'backup_auto') {
+            $iv = (string) ($_POST['backup_auto'] ?? 'weekly');
+            set_setting('backup_auto', isset(backup_auto_intervals()[$iv]) ? $iv : 'weekly');
+            set_setting('backup_auto_uploads', isset($_POST['backup_auto_uploads']) ? '1' : '0');
+            flash('success', $iv === 'off' ? 'Automatische Backups sind ausgeschaltet.' : 'Einstellungen für automatische Backups gespeichert.');
+            redirect(admin_url('system'));
+        }
         if ($action === 'delete_backup') {
             $name = basename((string) ($_POST['file'] ?? ''));
             if ($validName($name)) {
@@ -116,6 +123,9 @@ $updSource = update_source();
 $updInfo = $updSource !== '' ? update_cached() : null;
 
 $backups = is_dir($backupDir) ? backup_list() : [];
+$autoKey = isset(backup_auto_intervals()[setting('backup_auto', 'weekly')]) ? (string) setting('backup_auto', 'weekly') : 'weekly';
+$autoStatus = backup_auto_status();
+$autoNext = backup_auto_next();
 $newFile = (string) ($_GET['neu'] ?? '');
 $mods = file_mods_allowed();
 $zipOk = zip_available();
@@ -124,7 +134,7 @@ admin_header('Backup & Update', 'system');
 ?>
 <section class="card">
   <h2 class="card-title"><?= admin_icon('system') ?> Backup</h2>
-  <p class="muted">Ein Backup enthält deine komplette Website: alle Inhalte (Datenbank), Einstellungen, hochgeladene Bilder und Dateien, Themes und Plugins. Lade es herunter und bewahre es auf deinem Computer auf – auf dem Server allein ist es bei einem Serverausfall nicht sicher. Auf dem Server bleiben die letzten 5 Backups.</p>
+  <p class="muted">Ein Backup enthält deine komplette Website: alle Inhalte (Datenbank), Einstellungen, hochgeladene Bilder und Dateien, Themes und Plugins. Lade es herunter und bewahre es auf deinem Computer auf – auf dem Server allein ist es bei einem Serverausfall nicht sicher. Auf dem Server bleiben die letzten 5 Backups, die du per Klick erstellt hast.</p>
   <?php if (!$zipOk): ?>
     <div class="notice notice-warning">Auf diesem Server fehlt die PHP-Erweiterung „zip“. Bitte deinen Hoster, sie zu aktivieren – oder sichere die Ordner per FTP (siehe README).</div>
   <?php else: ?>
@@ -133,6 +143,27 @@ admin_header('Backup & Update', 'system');
       <label class="check"><input type="checkbox" name="with_uploads" value="1" checked> Mit Bildern und Dateien (Ordner „uploads“)</label>
       <button class="btn btn-primary" name="action" value="backup">Backup jetzt erstellen</button>
     </form>
+
+    <h3 class="sub-title">Automatische Backups</h3>
+    <form method="post" class="inline-form backup-form">
+      <?= csrf_field() ?>
+      <div class="field">
+        <label for="backup_auto">Backup automatisch anlegen</label>
+        <select id="backup_auto" name="backup_auto">
+          <?php foreach (backup_auto_intervals() as $k => [$label]): ?>
+            <option value="<?= e($k) ?>"<?= $k === $autoKey ? ' selected' : '' ?>><?= e($label) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <label class="check"><input type="checkbox" name="backup_auto_uploads" value="1"<?= setting('backup_auto_uploads', '1') === '1' ? ' checked' : '' ?>> Mit Bildern und Dateien</label>
+      <button class="btn btn-secondary" name="action" value="backup_auto">Speichern</button>
+    </form>
+    <p class="muted small">Das Backup entsteht von selbst im Hintergrund, sobald es fällig ist und jemand die Verwaltung öffnet. Auf dem Server bleiben die letzten 3 automatischen Backups, ältere werden gelöscht.
+      <?php if ($autoStatus && $autoStatus['ok']): ?>Das letzte wurde am <?= e(date('d.m.Y', (int) $autoStatus['time'])) ?> um <?= e(date('H:i', (int) $autoStatus['time'])) ?> Uhr angelegt.<?php endif; ?>
+      <?php if ($autoNext > 0): ?>Das nächste ist <?= $autoNext <= time() ? 'jetzt fällig' : 'ab ' . e(date('d.m.Y', $autoNext)) . ' fällig' ?>.<?php endif; ?></p>
+    <?php if ($autoStatus && !$autoStatus['ok']): ?>
+      <div class="notice notice-warning">Das automatische Backup am <?= e(date('d.m.Y', (int) $autoStatus['time'])) ?> um <?= e(date('H:i', (int) $autoStatus['time'])) ?> Uhr hat nicht geklappt: <?= e((string) ($autoStatus['error'] ?? '')) ?> Es wird in ein paar Stunden noch einmal versucht.</div>
+    <?php endif; ?>
   <?php endif; ?>
 
   <?php if ($backups): ?>
@@ -141,7 +172,7 @@ admin_header('Backup & Update', 'system');
       <tbody>
       <?php foreach ($backups as $b): ?>
         <tr<?= $b['name'] === $newFile ? ' class="is-new"' : '' ?>>
-          <td><?= e($b['name']) ?><?php if (strpos($b['name'], 'vor-update-') === 0): ?> <span class="badge" title="Automatisch vor einem Update angelegt (nur Programmdateien)">vor Update</span><?php endif; ?></td>
+          <td><?= e($b['name']) ?><?php if (strpos($b['name'], 'vor-update-') === 0): ?> <span class="badge" title="Automatisch vor einem Update angelegt (nur Programmdateien)">vor Update</span><?php elseif (strpos($b['name'], 'auto-backup-') === 0): ?> <span class="badge" title="Automatisch angelegt">automatisch</span><?php endif; ?></td>
           <td class="num nowrap"><?= e(human_filesize($b['size'])) ?></td>
           <td class="hide-sm nowrap"><?= e(date('d.m.Y H:i', $b['time'])) ?></td>
           <td class="col-actions"><div class="row-actions">

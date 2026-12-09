@@ -232,6 +232,7 @@ function media_delete(int $id): bool
     if (!$m) {
         return false;
     }
+    media_version_set((string) $m['path'], null);
     $abs = realpath(CMS_ROOT . '/' . $m['path']);
     $uploads = realpath(CMS_ROOT . '/uploads');
     if ($abs && $uploads && strpos($abs, $uploads) === 0 && is_file($abs)) {
@@ -396,6 +397,232 @@ function media_is_image(array $m): bool
     return strpos((string) $m['mime'], 'image/') === 0;
 }
 
+/* ---------------------------------------------------------------------------
+ * Bilder bearbeiten: drehen, spiegeln, zuschneiden
+ * ------------------------------------------------------------------------- */
+
+/** Kann dieses Bild auf diesem Server bearbeitet werden? (JPEG, PNG, WebP mit der GD-Erweiterung) */
+function media_can_edit(array $m): bool
+{
+    $ext = strtolower(pathinfo((string) $m['path'], PATHINFO_EXTENSION));
+    $fn = ['jpg' => ['imagecreatefromjpeg', 'imagejpeg'], 'jpeg' => ['imagecreatefromjpeg', 'imagejpeg'],
+        'png' => ['imagecreatefrompng', 'imagepng'], 'webp' => ['imagecreatefromwebp', 'imagewebp']][$ext] ?? null;
+    if (!$fn || !function_exists('imagecreatetruecolor') || !function_exists('imageflip')
+        || !function_exists($fn[0]) || !function_exists($fn[1])) {
+        return false;
+    }
+    // Ohne EXIF wären Handyfotos beim Bearbeiten falsch herum
+    return !in_array($ext, ['jpg', 'jpeg'], true) || function_exists('exif_read_data');
+}
+
+/** Versionen bearbeiteter Bilder (Pfad => Zeitpunkt). Hängt ?v=… an die Adresse, damit Browser das neue Bild laden. */
+function media_versions(): array
+{
+    if (!isset($GLOBALS['BS_MEDIA_VERSIONS'])) {
+        $v = function_exists('setting') ? json_decode((string) setting('media_versions', ''), true) : null;
+        $GLOBALS['BS_MEDIA_VERSIONS'] = is_array($v) ? $v : [];
+    }
+    return $GLOBALS['BS_MEDIA_VERSIONS'];
+}
+
+/** Version für eine Adresse, auch für die kleineren Fassungen (uploads/…/sizes/bild.jpg-480.webp) */
+function media_version(string $rel): string
+{
+    $all = media_versions();
+    if (!$all || strpos($rel, 'uploads/') !== 0) {
+        return '';
+    }
+    $key = (string) preg_replace('~/sizes/([^/]+)-\d+\.(webp|jpe?g|png)$~i', '/$1', $rel);
+    return isset($all[$key]) ? (string) $all[$key] : '';
+}
+
+/** Version setzen (null = entfernen). Es werden höchstens 500 Einträge gemerkt. */
+function media_version_set(string $rel, ?int $time): void
+{
+    $all = media_versions();
+    if ($time === null && !isset($all[$rel])) {
+        return;
+    }
+    unset($all[$rel]);
+    if ($time !== null) {
+        $all[$rel] = $time;
+        if (count($all) > 500) {
+            $all = array_slice($all, -500, null, true);
+        }
+    }
+    $GLOBALS['BS_MEDIA_VERSIONS'] = $all;
+    set_setting('media_versions', $all ? (string) json_encode($all, JSON_UNESCAPED_SLASHES) : '');
+}
+
+/**
+ * Bild drehen, spiegeln und zuschneiden.
+ * $rotate: 0, 90, 180 oder 270 Grad im Uhrzeigersinn. Danach wird gespiegelt ($flip), dann zugeschnitten.
+ * $crop: x, y, w, h als Anteile von 0 bis 1 am gedrehten Bild.
+ * $asCopy: true = als neues Bild in der Mediathek speichern, false = das Bild selbst ersetzen
+ *          (es behält seine Adresse und ändert sich damit überall, wo es verwendet wird).
+ * Gibt den Eintrag aus der Mediathek zurück oder eine Fehlermeldung (string).
+ */
+function media_edit_image(int $id, int $rotate, bool $flip, array $crop, bool $asCopy)
+{
+    $m = q_one('SELECT * FROM {media} WHERE id = ?', [$id]);
+    if (!$m) {
+        return 'Das Bild wurde nicht gefunden.';
+    }
+    $rel = (string) $m['path'];
+    $abs = CMS_ROOT . '/' . $rel;
+    if (strpos($rel, 'uploads/') !== 0 || strpos($rel, '..') !== false || !is_file($abs)) {
+        return 'Die Bilddatei wurde nicht gefunden.';
+    }
+    if (!media_can_edit($m)) {
+        return 'Dieses Bild lässt sich auf deinem Server nicht bearbeiten (es fehlt die PHP-Erweiterung GD oder EXIF).';
+    }
+    $rotate = (($rotate % 360) + 360) % 360;
+    if (!in_array($rotate, [0, 90, 180, 270], true)) {
+        return 'Ungültige Drehung.';
+    }
+    $cx = max(0.0, min(1.0, (float) ($crop['x'] ?? 0)));
+    $cy = max(0.0, min(1.0, (float) ($crop['y'] ?? 0)));
+    $cw = max(0.0, min(1.0 - $cx, (float) ($crop['w'] ?? 1)));
+    $ch = max(0.0, min(1.0 - $cy, (float) ($crop['h'] ?? 1)));
+    $fullCrop = $cx < 0.001 && $cy < 0.001 && $cw > 0.999 && $ch > 0.999;
+    if ($rotate === 0 && !$flip && $fullCrop) {
+        return 'Du hast nichts verändert.';
+    }
+
+    @set_time_limit(60);
+    $ext = strtolower(pathinfo($rel, PATHINFO_EXTENSION));
+    $img = media_load_image($abs, $ext);
+    if (!$img) {
+        return 'Das Bild konnte nicht geöffnet werden.';
+    }
+    if (!imageistruecolor($img)) {
+        imagepalettetotruecolor($img);
+    }
+    $alpha = $ext !== 'jpg' && $ext !== 'jpeg';
+    if ($rotate !== 0) {
+        $rotated = imagerotate($img, 360 - $rotate, $alpha ? (int) imagecolorallocatealpha($img, 0, 0, 0, 127) : 0);
+        imagedestroy($img);
+        if (!$rotated) {
+            return 'Das Bild konnte nicht gedreht werden.';
+        }
+        $img = $rotated;
+    }
+    if ($flip) {
+        imageflip($img, IMG_FLIP_HORIZONTAL);
+    }
+    $w = imagesx($img);
+    $h = imagesy($img);
+    if (!$fullCrop) {
+        $x = (int) round($cx * $w);
+        $y = (int) round($cy * $h);
+        $nw = max(1, min($w - $x, (int) round($cw * $w)));
+        $nh = max(1, min($h - $y, (int) round($ch * $h)));
+        $dst = imagecreatetruecolor($nw, $nh);
+        if ($alpha) {
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+        }
+        imagecopy($dst, $img, 0, 0, $x, $y, $nw, $nh);
+        imagedestroy($img);
+        $img = $dst;
+        $w = $nw;
+        $h = $nh;
+    }
+    if ($alpha) {
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+    }
+
+    // Zieldatei: das Bild selbst oder ein neuer Name im selben Ordner
+    $targetRel = $rel;
+    if ($asCopy) {
+        $dir = dirname($rel);
+        $base = (string) preg_replace('~-bearbeitet(-\d+)?$~', '', pathinfo($rel, PATHINFO_FILENAME));
+        $name = $base . '-bearbeitet';
+        $i = 2;
+        while (file_exists(CMS_ROOT . '/' . $dir . '/' . $name . '.' . $ext)) {
+            $name = $base . '-bearbeitet-' . $i++;
+        }
+        $targetRel = $dir . '/' . $name . '.' . $ext;
+    }
+    $targetAbs = CMS_ROOT . '/' . $targetRel;
+    $tmp = $targetAbs . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if ($ext === 'png') {
+        $ok = imagepng($img, $tmp, 6);
+    } elseif ($ext === 'webp') {
+        $ok = imagewebp($img, $tmp, 85);
+    } else {
+        $ok = imagejpeg($img, $tmp, 88);
+    }
+    imagedestroy($img);
+    if (!$ok || !@rename($tmp, $targetAbs)) {
+        @unlink($tmp);
+        return 'Das bearbeitete Bild konnte nicht gespeichert werden. Bitte prüfe die Schreibrechte von „uploads/“.';
+    }
+    @chmod($targetAbs, 0644);
+    clearstatcache(true, $targetAbs);
+    media_make_sizes($targetRel);
+
+    $size = (int) filesize($targetAbs);
+    if ($asCopy) {
+        $orig = (string) $m['original_name'];
+        $row = [
+            'path' => $targetRel,
+            'original_name' => mb_safe_substr(pathinfo($orig, PATHINFO_FILENAME) . ' (bearbeitet).' . $ext, 255),
+            'mime' => $m['mime'],
+            'size' => $size,
+            'width' => $w,
+            'height' => $h,
+            'alt' => $m['alt'],
+            'uploaded_by' => current_user()['id'] ?? null,
+            'created_at' => now(),
+        ];
+        $row['id'] = db_insert('media', $row);
+        do_action('media_uploaded', $row);
+        return $row;
+    }
+    q('UPDATE {media} SET size = ?, width = ?, height = ? WHERE id = ?', [$size, $w, $h, $id]);
+    media_version_set($rel, time());
+    media_update_dimensions($rel, $w, $h);
+    do_action('media_edited', $m);
+    return q_one('SELECT * FROM {media} WHERE id = ?', [$id]);
+}
+
+/** Breite und Höhe eines Bildes in den Inhalten anpassen (Bilder in Blöcken merken sich ihre Größe) */
+function media_update_dimensions(string $rel, int $w, int $h): void
+{
+    $walk = function ($v, bool &$changed) use (&$walk, $rel, $w, $h) {
+        if (!is_array($v)) {
+            return $v;
+        }
+        if (($v['src'] ?? null) === $rel && array_key_exists('w', $v) && array_key_exists('h', $v)
+            && ((int) $v['w'] !== $w || (int) $v['h'] !== $h)) {
+            $v['w'] = $w;
+            $v['h'] = $h;
+            $changed = true;
+        }
+        foreach ($v as $k => $child) {
+            if (is_array($child)) {
+                $v[$k] = $walk($child, $changed);
+            }
+        }
+        return $v;
+    };
+    $rows = q_all('SELECT id, content FROM {posts} WHERE content LIKE ? OR content LIKE ?',
+        ['%' . $rel . '%', '%' . str_replace('/', '\\/', $rel) . '%']);
+    foreach ($rows as $p) {
+        $data = json_decode((string) $p['content'], true);
+        if (!is_array($data)) {
+            continue;
+        }
+        $changed = false;
+        $data = $walk($data, $changed);
+        if ($changed) {
+            q('UPDATE {posts} SET content = ? WHERE id = ?', [json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $p['id']]);
+        }
+    }
+}
+
 function media_for_js(array $m): array
 {
     return [
@@ -409,6 +636,7 @@ function media_for_js(array $m): array
         'h' => (int) $m['height'],
         'alt' => $m['alt'],
         'image' => media_is_image($m),
+        'editable' => media_is_image($m) && media_can_edit($m),
         'date' => format_date($m['created_at']),
     ];
 }

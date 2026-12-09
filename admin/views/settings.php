@@ -87,6 +87,31 @@ if (is_post()) {
     }
 
     if ($tab === 'redirects') {
+        // Liste „Seite nicht gefunden“
+        if ($action === 'nf_redirect') {
+            $nf = q_one('SELECT * FROM {not_found} WHERE id = ?', [(int) ($_POST['id'] ?? 0)]);
+            $target = trim((string) ($_POST['target'] ?? ''));
+            if ($nf && $target !== '' && !preg_match('~^https?://~i', $target)) {
+                $target = '/' . ltrim($target, '/');
+            }
+            if (!$nf) {
+                flash('error', 'Diese Adresse steht nicht mehr in der Liste.');
+            } elseif ($target === '' || $target === '/' . $nf['path']) {
+                flash('error', 'Bitte gib an, wohin /' . $nf['path'] . ' führen soll, z. B. /kontakt.');
+            } elseif (add_redirect($nf['path'], $target)) {
+                flash('success', 'Besucher von /' . $nf['path'] . ' landen jetzt auf ' . $target . '.');
+            }
+            redirect($tabUrl('redirects') . '#nicht-gefunden');
+        }
+        if ($action === 'nf_delete') {
+            q('DELETE FROM {not_found} WHERE id = ?', [(int) ($_POST['id'] ?? 0)]);
+            redirect($tabUrl('redirects') . '#nicht-gefunden');
+        }
+        if ($action === 'nf_clear') {
+            q('DELETE FROM {not_found}');
+            flash('success', 'Die Liste „Seite nicht gefunden“ ist leer.');
+            redirect($tabUrl('redirects') . '#nicht-gefunden');
+        }
         if ($action === 'delete') {
             q('DELETE FROM {redirects} WHERE id = ?', [(int) ($_POST['id'] ?? 0)]);
             flash('success', 'Weiterleitung gelöscht.');
@@ -260,7 +285,57 @@ admin_header('Einstellungen', 'settings');
 
 <?php else:
     $redirects = q_all('SELECT * FROM {redirects} ORDER BY created_at DESC, id DESC');
+    $notFound = q_all('SELECT * FROM {not_found} ORDER BY hits DESC, last_seen DESC LIMIT 50');
+    $notFoundTotal = (int) q_val('SELECT COUNT(*) FROM {not_found}');
+    // Öffentliche Adressen für Vorschläge und die Auswahlliste beim Tippen
+    $routes = [];
+    foreach (['page', 'post'] as $pt) {
+        foreach (query_posts($pt, 5000) as $pp) {
+            $rt = public_route_of($pp);
+            if ($rt !== null) {
+                $routes[] = $rt;
+            }
+        }
+    }
     ?>
+<div class="card" id="nicht-gefunden">
+  <h2 class="card-title">Seite nicht gefunden</h2>
+  <p class="muted small">Diese Adressen haben Besucher aufgerufen, aber es gibt sie auf deiner Website nicht. Oft sind das alte Links von anderen Websites oder aus Google. Trag ein, wohin sie führen sollen. Baustein schlägt eine passende Seite vor, wenn es eine ähnliche gibt.</p>
+  <?php if (!$notFound): ?>
+    <p class="muted">Bisher hat niemand eine Adresse aufgerufen, die es nicht gibt.</p>
+  <?php else: ?>
+    <datalist id="bs-routes"><?php foreach ($routes as $rt): ?><option value="/<?= e($rt) ?>"><?php endforeach; ?></datalist>
+    <div class="table-wrap">
+    <table class="table nf-table">
+      <thead><tr><th>Adresse</th><th class="num">Aufrufe</th><th class="hide-sm">Zuletzt</th><th>Weiterleiten nach</th><th class="col-actions"></th></tr></thead>
+      <tbody>
+      <?php foreach ($notFound as $nf):
+          $suggest = suggest_redirect_target((string) $nf['path'], $routes); ?>
+        <tr>
+          <td><code>/<?= e($nf['path']) ?></code><?php if ($nf['referrer'] !== ''): ?><div class="row-sub">Link auf <?= strpos($nf['referrer'], '/') === 0 ? 'deiner Seite <code>' . e($nf['referrer']) . '</code>' : e($nf['referrer']) ?></div><?php endif; ?></td>
+          <td class="num"><?= (int) $nf['hits'] ?></td>
+          <td class="hide-sm nowrap"><?= e(format_date($nf['last_seen'])) ?></td>
+          <td>
+            <form method="post" class="nf-form">
+              <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $nf['id'] ?>">
+              <input type="text" name="target" value="<?= e($suggest) ?>" list="bs-routes" placeholder="/neue-seite" aria-label="Ziel für /<?= e($nf['path']) ?>" required>
+              <button class="btn btn-sm btn-primary" name="action" value="nf_redirect">Weiterleiten</button>
+            </form>
+          </td>
+          <td class="col-actions"><form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $nf['id'] ?>"><button class="btn btn-sm btn-ghost" name="action" value="nf_delete" title="Aus der Liste entfernen, z. B. bei einem Tippfehler">Entfernen</button></form></td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+    </div>
+    <form method="post" class="nf-clear" data-confirm="Die ganze Liste „Seite nicht gefunden“ leeren?">
+      <?= csrf_field() ?>
+      <?php if ($notFoundTotal > count($notFound)): ?><span class="muted small">Die <?= count($notFound) ?> häufigsten von <?= $notFoundTotal ?> Adressen. </span><?php endif; ?>
+      <button class="btn btn-sm btn-ghost danger" name="action" value="nf_clear">Liste leeren</button>
+    </form>
+  <?php endif; ?>
+</div>
+
 <div class="card">
   <h2 class="card-title">Neue Weiterleitung</h2>
   <p class="muted small">Leitet Besucher von einer alten Adresse auf eine neue um – z. B. nach einem Umzug von einer anderen Website. Wenn du die Adresse einer veröffentlichten Seite änderst, legt Baustein die Weiterleitung automatisch an.</p>

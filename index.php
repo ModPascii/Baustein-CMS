@@ -73,6 +73,18 @@ register_shutdown_function(function () use ($route) {
     stats_track($route);
 });
 
+// Automatisches Backup nach dem Ausliefern der Seite (nur mit PHP-FPM, sonst müsste der Besucher warten).
+// Tage wie in backup_auto_intervals() (core/system.php), damit system.php nur geladen wird, wenn es fällig ist.
+$autoBackupDays = ['daily' => 1, 'weekly' => 7, 'monthly' => 30][(string) setting('backup_auto', 'weekly')] ?? 0;
+if ($autoBackupDays > 0 && function_exists('fastcgi_finish_request')
+    && time() >= (int) setting('backup_auto_last', '0') + $autoBackupDays * 86400 - 1800) {
+    register_shutdown_function(function () {
+        @fastcgi_finish_request();
+        require_once CMS_ROOT . '/core/system.php';
+        backup_auto_run();
+    });
+}
+
 do_action('before_route', $route);
 
 /* Hilfsfunktionen ---------------------------------------------------------------- */
@@ -112,6 +124,7 @@ function show_404(): void
         header('Location: ' . $r[0], true, $r[1]);
         exit;
     }
+    log_not_found($route);
     set_page(['title' => 'Seite nicht gefunden', 'noindex' => true, 'body_class' => ['error-404']]);
     render_page('404', [], 404);
 }

@@ -64,10 +64,23 @@ if (is_post()) {
         set_setting('favicon', $mediaOk($_POST['favicon'] ?? ''));
         set_setting('footer_text', trim((string) ($_POST['footer_text'] ?? '')));
         set_setting('show_search', isset($_POST['show_search']) ? '1' : '0');
+        $socialBad = [];
+        foreach (social_networks() as $key => $net) {
+            $in = trim((string) ($_POST['social'][$key] ?? ''));
+            $url = social_link_normalize($key, $in);
+            if ($in !== '' && $url === '') {
+                $socialBad[$net['label']] = $net['example'];
+                continue; // bisherige Adresse behalten
+            }
+            set_setting('social_' . $key, $url);
+        }
         if (user_can('unfiltered_html')) {
             set_setting('custom_css', (string) ($_POST['custom_css'] ?? ''));
         }
         flash('success', 'Design gespeichert.');
+        if ($socialBad) {
+            flash('error', 'Nicht übernommen: ' . implode(', ', array_keys($socialBad)) . '. Bitte trag die vollständige Adresse ein, z. B. ' . reset($socialBad) . '.');
+        }
     }
     redirect(admin_url('design'));
 }
@@ -214,6 +227,20 @@ admin_header('Design', 'design', [
         <small>Für Fortgeschrittene: eigene Stilregeln, die zuletzt geladen werden.</small>
       </div>
       <?php endif; ?>
+    </div>
+
+    <div class="span-all">
+      <h3>Social Media</h3>
+      <p class="muted small">Trag die Adressen deiner Profile ein. Die Symbole erscheinen dann in der Fußzeile. Leere Felder werden nicht angezeigt. Es werden nur Links gesetzt, es gehen keine Daten an die Netzwerke.</p>
+      <div class="social-grid">
+        <?php foreach (social_networks() as $key => $net): ?>
+          <div class="field">
+            <label for="social_<?= e($key) ?>"><span class="social-ico"><?= social_icon($key, 15) ?></span> <?= e($net['label']) ?></label>
+            <input type="text" id="social_<?= e($key) ?>" name="social[<?= e($key) ?>]" value="<?= e(setting('social_' . $key, '')) ?>" placeholder="<?= e($net['example']) ?>" autocomplete="off" spellcheck="false">
+            <?php if ($key === 'whatsapp'): ?><small>Handynummer, am besten mit Ländervorwahl. Ohne Vorwahl wird +49 (Deutschland) angenommen.</small><?php elseif ($net['handle'] !== ''): ?><small>Adresse oder kurz <code>@deinname</code></small><?php endif; ?>
+          </div>
+        <?php endforeach; ?>
+      </div>
     </div>
   </div>
 
