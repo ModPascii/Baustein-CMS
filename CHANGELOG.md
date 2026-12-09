@@ -1,6 +1,6 @@
 # Änderungen
 
-## Nächste Version
+## 1.2.3
 
 **Hinweis „Erstellt mit Baustein CMS“**
 - Ganz unten auf jeder Seite deiner Website steht jetzt in kleiner Schrift „Erstellt mit Baustein CMS · © 2026 Pascii“. Er passt sich deinem Design an und erscheint am Ende der Fußzeile. „Baustein CMS“ führt zur Projektseite, „Pascii“ zum GitHub-Profil des Entwicklers.
