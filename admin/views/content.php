@@ -20,6 +20,47 @@ if (is_post()) {
     $id = (int) ($_POST['id'] ?? 0);
     $post = $id ? get_post_by_id($id) : null;
     $action = (string) ($_POST['action'] ?? '');
+    // Mehrere auf einmal (Häkchen in der Liste)
+    if ($action === 'bulk') {
+        $do = (string) ($_POST['bulk_action'] ?? '');
+        $ids = array_unique(array_filter(array_map('intval', (array) ($_POST['ids'] ?? []))));
+        $n = 0;
+        foreach ($ids as $bid) {
+            $bp = get_post_by_id($bid);
+            if (!$bp || $bp['type'] !== $type) {
+                continue;
+            }
+            if ($do === 'publish' || $do === 'draft') {
+                $n += set_post_status($bid, $do === 'publish' ? 'published' : 'draft') ? 1 : 0;
+            } elseif ($do === 'trash' && $bp['status'] !== 'trash') {
+                trash_post($bid);
+                $n++;
+            } elseif ($do === 'restore' && $bp['status'] === 'trash') {
+                restore_post($bid);
+                $n++;
+            } elseif ($do === 'delete' && $bp['status'] === 'trash') {
+                delete_post_permanently($bid);
+                $n++;
+            }
+        }
+        $what = $n === 1 ? '1 ' . $T['singular'] : $n . ' ' . $T['label'];
+        $ist = $n === 1 ? ' ist' : ' sind';
+        $done = [
+            'publish' => $what . $ist . ' jetzt veröffentlicht.',
+            'draft' => $what . $ist . ' jetzt Entwurf und für Besucher nicht mehr sichtbar.',
+            'trash' => $what . ($n === 1 ? ' liegt' : ' liegen') . ' jetzt im Papierkorb. Dort kannst du alles 30 Tage lang wiederherstellen.',
+            'restore' => $what . $ist . ' als Entwurf wiederhergestellt.',
+            'delete' => $what . $ist . ' endgültig gelöscht.',
+        ];
+        if (!$ids || !isset($done[$do])) {
+            flash('error', 'Bitte wähle zuerst mindestens einen Eintrag und eine Aktion aus.');
+        } elseif ($n === 0) {
+            flash('info', 'Es hat sich nichts geändert. Die ausgewählten Einträge hatten schon diesen Status.');
+        } else {
+            flash('success', $done[$do]);
+        }
+        redirect($listUrl . ($status !== '' ? '&status=' . urlencode($status) : ''));
+    }
     if ($post && $action === 'trash') {
         trash_post($id);
         flash('success', '„' . $post['title'] . '“ liegt jetzt im Papierkorb. Dort kannst du es 30 Tage lang wiederherstellen.');
@@ -145,10 +186,27 @@ admin_header($T['label'], $navKey, ['actions' => $actions]);
       <a class="btn btn-primary" href="<?= e(admin_url('edit', ['type' => $type])) ?>">+ <?= e($T['new']) ?></a>
     <?php endif; ?>
   </div>
-<?php else: ?>
+<?php else:
+    $bulkActions = $status === 'trash'
+        ? ['restore' => 'Wiederherstellen', 'delete' => 'Endgültig löschen']
+        : ($type === 'section' ? ['trash' => 'In den Papierkorb'] : ['publish' => 'Veröffentlichen', 'draft' => 'Zum Entwurf machen (nicht sichtbar)', 'trash' => 'In den Papierkorb']);
+    ?>
+  <form method="post" id="bulk" class="bulk-bar" data-bulk>
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="bulk">
+    <span class="bulk-count" aria-live="polite">Nichts ausgewählt</span>
+    <select name="bulk_action" aria-label="Aktion für die ausgewählten Einträge">
+      <option value="">Aktion wählen …</option>
+      <?php foreach ($bulkActions as $k => $label): ?>
+        <option value="<?= e($k) ?>"><?= e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <button class="btn btn-secondary btn-sm">Anwenden</button>
+  </form>
   <div class="card table-card">
     <table class="table">
       <thead><tr>
+        <th class="col-check"><input type="checkbox" data-bulk-all aria-label="Alle auswählen" title="Alle auswählen"></th>
         <th>Titel</th>
         <?php if ($type !== 'section'): ?><th class="hide-sm">Autor</th><?php endif; ?>
         <th class="hide-sm"><?= $status === 'trash' ? 'Gelöscht' : ($type === 'post' ? 'Datum' : 'Geändert') ?></th>
@@ -161,6 +219,7 @@ admin_header($T['label'], $navKey, ['actions' => $actions]);
           $depth = (int) ($r['depth'] ?? 0);
           ?>
         <tr>
+          <td class="col-check"><input type="checkbox" name="ids[]" value="<?= (int) $r['id'] ?>" form="bulk" aria-label="„<?= e($title) ?>“ auswählen"></td>
           <td>
             <?php if ($status === 'trash'): ?>
               <span class="row-title"><?= e($title) ?></span>

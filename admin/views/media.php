@@ -75,6 +75,21 @@ if ($api !== '') {
         json_response($m ? ['item' => media_for_js($m)] : ['error' => 'Nicht gefunden.'], $m ? 200 : 404);
     }
 
+    // Bild drehen, spiegeln, zuschneiden
+    if ($api === 'edit') {
+        $res = media_edit_image(
+            (int) ($_POST['id'] ?? 0),
+            (int) ($_POST['rotate'] ?? 0),
+            ($_POST['flip'] ?? '') === '1',
+            ['x' => $_POST['x'] ?? 0, 'y' => $_POST['y'] ?? 0, 'w' => $_POST['w'] ?? 1, 'h' => $_POST['h'] ?? 1],
+            ($_POST['copy'] ?? '') === '1'
+        );
+        if (is_string($res)) {
+            json_response(['error' => $res], 400);
+        }
+        json_response(['item' => media_for_js($res)]);
+    }
+
     if ($api === 'delete') {
         $id = (int) ($_POST['id'] ?? 0);
         json_response(media_delete($id) ? ['ok' => true] : ['error' => 'Nicht gefunden.'], 200);

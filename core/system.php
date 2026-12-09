@@ -113,8 +113,9 @@ function zip_add_dir(ZipArchive $zip, string $dir, string $prefix, array $skip =
 /**
  * Komplettes Backup als ZIP-Datei erstellen. Gibt den Dateipfad zurück.
  * Enthält: Datenbank, hochgeladene Dateien, Themes, Plugins, config.php und .htaccess.
+ * $prefix: „backup-“ für Backups per Klick, „auto-backup-“ für automatische
  */
-function backup_create(bool $withUploads = true): string
+function backup_create(bool $withUploads = true, string $prefix = 'backup-'): string
 {
     if (!zip_available()) {
         throw new RuntimeException('Auf diesem Server fehlt die PHP-Erweiterung „zip“.');
@@ -124,7 +125,7 @@ function backup_create(bool $withUploads = true): string
     if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
         throw new RuntimeException('Der Ordner „data/backups“ konnte nicht angelegt werden.');
     }
-    $file = $dir . '/backup-' . (slugify(site_name()) ?: 'website') . '-' . date('Y-m-d-His') . '.zip';
+    $file = $dir . '/' . ($prefix === 'auto-backup-' ? $prefix : 'backup-') . (slugify(site_name()) ?: 'website') . '-' . date('Y-m-d-His') . '.zip';
     $zip = new ZipArchive();
     if ($zip->open($file, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
         throw new RuntimeException('Die Backup-Datei konnte nicht erstellt werden.');
@@ -179,15 +180,123 @@ function backup_list(): array
     }, $files);
 }
 
-/** Nur die letzten 5 Backups und 3 Update-Sicherungen auf dem Server behalten */
+/** Nur die letzten 5 Backups per Klick, 3 automatische und 3 Update-Sicherungen auf dem Server behalten */
 function backup_prune(): void
 {
-    foreach (['backup-' => 5, 'vor-update-' => 3] as $prefix => $keep) {
+    foreach (['backup-' => 5, 'auto-backup-' => 3, 'vor-update-' => 3] as $prefix => $keep) {
         $files = glob(CMS_ROOT . '/data/backups/' . $prefix . '*.zip') ?: [];
         rsort($files);
         foreach (array_slice($files, $keep) as $f) {
             @unlink($f);
         }
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ * Automatische Backups
+ *
+ * Ohne Zeitplaner auf dem Server: Wird ein Backup fällig, legt Baustein CMS es beim nächsten
+ * Aufruf der Verwaltung im Hintergrund an (admin_footer() stößt es an). Auf Servern mit PHP-FPM
+ * geht das zusätzlich nach einem Besucher-Aufruf, wenn die Seite schon ausgeliefert ist.
+ * ------------------------------------------------------------------------- */
+
+/** Wählbare Abstände: Einstellung => [Bezeichnung, Tage] */
+function backup_auto_intervals(): array
+{
+    return [
+        'off' => ['Aus', 0],
+        'daily' => ['Täglich', 1],
+        'weekly' => ['Wöchentlich', 7],
+        'monthly' => ['Monatlich', 30],
+    ];
+}
+
+/** Abstand in Sekunden, 0 = abgeschaltet */
+function backup_auto_interval(): int
+{
+    $all = backup_auto_intervals();
+    $key = (string) setting('backup_auto', 'weekly');
+    return ($all[$key] ?? $all['weekly'])[1] * 86400;
+}
+
+/** Ergebnis des letzten Versuchs: ['time' => …, 'ok' => bool, 'file' => …, 'error' => …] oder null */
+function backup_auto_status(): ?array
+{
+    $s = json_decode((string) setting('backup_auto_status', ''), true);
+    return is_array($s) && isset($s['time']) ? $s : null;
+}
+
+/** Wann das nächste automatische Backup fällig ist (Zeitstempel), 0 = nie */
+function backup_auto_next(): int
+{
+    $interval = backup_auto_interval();
+    if ($interval === 0) {
+        return 0;
+    }
+    // Eine halbe Stunde Spielraum, damit sich „täglich“ nicht jeden Tag ein Stück verschiebt
+    return (int) setting('backup_auto_last', '0') + $interval - 1800;
+}
+
+function backup_auto_due(): bool
+{
+    $next = backup_auto_next();
+    return $next !== 0 && time() >= $next && zip_available();
+}
+
+/** Automatisches Backup anlegen, falls fällig. Läuft nie doppelt gleichzeitig. */
+function backup_auto_run(): void
+{
+    if (!backup_auto_due()) {
+        return;
+    }
+    $dir = CMS_ROOT . '/data/backups';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $lock = @fopen($dir . '/.auto-backup.lock', 'c');
+    if (!$lock) {
+        return;
+    }
+    if (!flock($lock, LOCK_EX | LOCK_NB)) {
+        fclose($lock);
+        return;
+    }
+    try {
+        settings_all(true); // Ein anderer Aufruf könnte gerade fertig geworden sein
+        if (!backup_auto_due()) {
+            return;
+        }
+        // Gleich vormerken. Schlägt es fehl, wird es erst in 6 Stunden noch einmal versucht.
+        set_setting('backup_auto_last', (string) (time() - backup_auto_interval() + 6 * 3600));
+        @set_time_limit(0);
+        @ignore_user_abort(true);
+        try {
+            backup_auto_check_space();
+            $file = backup_create(setting('backup_auto_uploads', '1') === '1', 'auto-backup-');
+            set_setting('backup_auto_last', (string) time());
+            set_setting('backup_auto_status', (string) json_encode(['time' => time(), 'ok' => true, 'file' => basename($file)]));
+        } catch (Throwable $e) {
+            set_setting('backup_auto_status', (string) json_encode(['time' => time(), 'ok' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE));
+        }
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+/** Nicht den Speicherplatz des Servers vollschreiben: Platz für das doppelte größte Backup, mindestens 50 MB */
+function backup_auto_check_space(): void
+{
+    $free = function_exists('disk_free_space') ? @disk_free_space(CMS_ROOT . '/data') : false;
+    if ($free === false) {
+        return;
+    }
+    $last = 0;
+    foreach (backup_list() as $b) {
+        $last = max($last, $b['size']);
+    }
+    if ($free < max(50 * 1024 * 1024, 2 * $last)) {
+        throw new RuntimeException('Auf dem Server ist zu wenig Speicherplatz frei (' . human_filesize((int) $free) . '). Lösche alte Backups oder Dateien.');
     }
 }
 

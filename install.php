@@ -4,7 +4,7 @@
  * Einfach im Browser aufrufen: https://deine-domain.de/install.php
  */
 define('CMS', true);
-define('CMS_VERSION', '1.2.2');
+define('CMS_VERSION', '1.2.3');
 define('CMS_ROOT', __DIR__);
 
 error_reporting(E_ALL);
@@ -501,5 +501,6 @@ code{background:#f1f2f6;padding:2px 6px;border-radius:5px;font-size:13px}
   <?php endif; ?>
 <?php endif; ?>
 </div>
+<?= cms_credit_html() ?>
 </body>
 </html>

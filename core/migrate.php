@@ -7,7 +7,7 @@
  */
 defined('CMS') or exit;
 
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 /** Prüfen, ob die Datenbank aktuell ist, und sie bei Bedarf aktualisieren */
 function maybe_migrate(): void
@@ -26,6 +26,9 @@ function run_migrations(int $from): void
     }
     if ($from < 3) {
         migrate_to_3();
+    }
+    if ($from < 4) {
+        migrate_to_4();
     }
     q('DELETE FROM {settings} WHERE name = ?', ['db_version']);
     q('INSERT INTO {settings} (name, val) VALUES (?, ?)', ['db_version', (string) DB_VERSION]);
@@ -173,4 +176,19 @@ function migrate_to_2(): void
 function migrate_to_3(): void
 {
     db_add_column('users', 'admin_theme', "VARCHAR(10) NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''");
+}
+
+/** Version 4: Liste der Adressen, die Besucher vergeblich aufgerufen haben (Seite nicht gefunden) */
+function migrate_to_4(): void
+{
+    $my = db_driver() === 'mysql';
+    db()->exec(sql('CREATE TABLE IF NOT EXISTS {not_found} ('
+        . ($my ? 'id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY' : 'id INTEGER PRIMARY KEY AUTOINCREMENT') . ','
+        . ' path ' . ($my ? 'VARCHAR(191)' : 'TEXT') . ' NOT NULL,'
+        . ' hits ' . ($my ? 'INT UNSIGNED' : 'INTEGER') . ' NOT NULL DEFAULT 0,'
+        . ' referrer ' . ($my ? 'VARCHAR(191)' : 'TEXT') . " NOT NULL DEFAULT '',"
+        . ' first_seen ' . ($my ? 'DATETIME' : 'TEXT') . ' NOT NULL,'
+        . ' last_seen ' . ($my ? 'DATETIME' : 'TEXT') . ' NOT NULL,'
+        . ' UNIQUE (path)'
+        . ($my ? ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ')')));
 }

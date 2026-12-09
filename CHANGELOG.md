@@ -1,5 +1,31 @@
 # Änderungen
 
+## 1.2.3
+
+**Hinweis „Erstellt mit Baustein CMS“**
+- Ganz unten auf jeder Seite deiner Website steht jetzt in kleiner Schrift „Erstellt mit Baustein CMS · © 2026 Pascii“. Er passt sich deinem Design an und erscheint am Ende der Fußzeile. „Baustein CMS“ führt zur Projektseite, „Pascii“ zum GitHub-Profil des Entwicklers.
+- Den gleichen Hinweis findest du unten in der Verwaltung und auf der Anmeldeseite.
+- Der Hinweis gehört fest zu Baustein CMS und lässt sich nicht ändern oder ausblenden. Deinen eigenen Fußzeilentext unter *Design* stellst du wie bisher selbst ein.
+
+**Social Media in der Fußzeile**
+- Unter *Design → Social Media* trägst du deine Profile ein, z. B. Instagram, Facebook, WhatsApp, YouTube oder TikTok. In der Fußzeile deiner Website erscheinen dann passende Symbole.
+- Es reicht auch `@name` oder bei WhatsApp einfach deine Handynummer.
+
+**Automatische Backups**
+- Baustein CMS legt jetzt von selbst jede Woche ein Backup an. Unter *Backup & Update* stellst du ein, ob täglich, wöchentlich, monatlich oder gar nicht.
+- Die letzten 3 automatischen Backups bleiben auf dem Server. Lade ab und zu eines herunter und bewahre es woanders auf.
+
+**Mehrere Seiten auf einmal bearbeiten**
+- In den Listen der Seiten und Beiträge kannst du mehrere Einträge anhaken und sie zusammen veröffentlichen, auf Entwurf setzen oder in den Papierkorb legen.
+
+**Liste „Seite nicht gefunden“**
+- Unter *Einstellungen → Weiterleitungen* siehst du jetzt, welche Adressen Besucher vergeblich aufgerufen haben, z. B. alte Links.
+- Das CMS schlägt dazu eine passende Seite vor. Mit einem Klick auf „Weiterleiten“ landen Besucher künftig dort.
+
+**Bilder zuschneiden und drehen**
+- In der *Mediathek* gibt es bei jedem Bild den Knopf „Zuschneiden & drehen“. Damit drehst, spiegelst und schneidest du Bilder zu, ohne ein anderes Programm.
+- Feste Formate wie 1:1 oder 16:9 helfen bei Titelbildern. „Als Kopie speichern“ lässt das Original unverändert.
+
 ## 1.2.2
 
 **Dunkle Darstellung für den Verwaltungsbereich**

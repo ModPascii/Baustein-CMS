@@ -94,13 +94,13 @@ function render_template(string $name, array $vars = []): string
     return (string) ob_get_clean();
 }
 
-/** Komplette Seite ausgeben: Inhalt-Template in layout.php einbetten */
+/** Komplette Seite ausgeben: Inhalt-Template in layout.php einbetten, Hinweis auf Baustein CMS einsetzen */
 function render_page(string $template, array $vars = [], int $status = 200): void
 {
     http_response_code($status);
     header('Content-Type: text/html; charset=utf-8');
     $content = render_template($template, $vars);
-    echo render_template('layout', ['content' => $content] + $vars);
+    echo insert_cms_credit(render_template('layout', ['content' => $content] + $vars));
 }
 
 function set_page(array $data): void

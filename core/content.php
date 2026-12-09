@@ -169,6 +169,25 @@ function trash_post(int $id): void
     }
 }
 
+/**
+ * Veröffentlichen oder zum Entwurf machen (Mehrfach-Auswahl in der Liste).
+ * Gibt true zurück, wenn sich etwas geändert hat.
+ */
+function set_post_status(int $id, string $status): bool
+{
+    $post = get_post_by_id($id);
+    if (!$post || !in_array($status, ['published', 'draft'], true) || $post['type'] === 'section'
+        || $post['status'] === 'trash' || $post['status'] === $status) {
+        return false;
+    }
+    $data = ['status' => $status, 'updated_at' => now()];
+    if ($status === 'published' && !$post['published_at']) {
+        $data['published_at'] = now();
+    }
+    db_update('posts', $data, 'id = ?', [$id]);
+    return true;
+}
+
 function restore_post(int $id): void
 {
     q("UPDATE {posts} SET status = 'draft', updated_at = ? WHERE id = ? AND status = 'trash'", [now(), $id]);

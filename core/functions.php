@@ -4,6 +4,8 @@
  */
 defined('CMS') or exit;
 
+require_once __DIR__ . '/credit.php';
+
 /** HTML-sicher ausgeben */
 function e($v): string
 {
@@ -95,7 +97,10 @@ function media_url(?string $rel): string
     if (preg_match('~^(https?:)?//~i', $rel)) {
         return $rel;
     }
-    return base_path() . '/' . ltrim($rel, '/');
+    $rel = ltrim($rel, '/');
+    // Nach dem Bearbeiten eines Bildes: neue Adresse, damit Browser nicht das alte Bild zeigen
+    $v = function_exists('media_version') ? media_version($rel) : '';
+    return base_path() . '/' . $rel . ($v !== '' ? '?v=' . $v : '');
 }
 
 /**

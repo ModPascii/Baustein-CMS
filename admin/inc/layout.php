@@ -5,6 +5,7 @@
 defined('CMS') or exit;
 
 require_once CMS_ROOT . '/core/updates.php';
+require_once CMS_ROOT . '/core/system.php';
 
 $GLOBALS['ADMIN_SCRIPTS'] = [];
 
@@ -186,20 +187,37 @@ function admin_footer(): void
         'uploadMax' => upload_limit_bytes(),
         'canUpload' => user_can('upload_media'),
     ];
+    if (function_exists('media_versions') && media_versions()) {
+        $cfg['mediaVersions'] = media_versions(); // bearbeitete Bilder (für die Vorschau im Editor)
+    }
     ?>
     </main>
+    <div class="admin-credit"><?= admin_credit() ?></div>
   </div>
 </div>
 <div class="nav-backdrop" onclick="document.body.classList.remove('nav-open')"></div>
 <script>window.BS = <?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="<?= e(base_path()) ?>/admin/assets/admin.js?v=<?= e(CMS_VERSION . '-' . @filemtime(__DIR__ . '/../assets/admin.js')) ?>"></script>
+<script src="<?= e(base_path()) ?>/admin/assets/image-editor.js?v=<?= e(CMS_VERSION . '-' . @filemtime(__DIR__ . '/../assets/image-editor.js')) ?>"></script>
 <?php foreach ($GLOBALS['ADMIN_SCRIPTS'] as $src): ?>
 <script src="<?= e($src) ?>"></script>
 <?php endforeach; ?>
+<?php if (backup_auto_due()): ?>
+<script>fetch(<?= json_encode(admin_url('backup-auto'), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?>, {method: 'POST', headers: {'X-CSRF-Token': BS.csrf}, credentials: 'same-origin', keepalive: true}).catch(function () {});</script>
+<?php endif; ?>
 <?php do_action('admin_footer'); ?>
 </body>
 </html>
 <?php
+}
+
+/**
+ * Hinweis „Erstellt mit Baustein CMS · © Pascii“ unten in der Verwaltung und auf der Anmeldeseite.
+ * function_exists: Bei einem Update wird der Ordner admin/ kurz vor core/ ersetzt.
+ */
+function admin_credit(): string
+{
+    return function_exists('cms_credit_html') ? cms_credit_html() : '';
 }
 
 /** Bild-/Datei-Auswahl für Formulare (Logo, Beitragsbild …) */

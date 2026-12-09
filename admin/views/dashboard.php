@@ -19,7 +19,7 @@ $mailError = user_can('manage_settings') ? (string) setting('mail_last_error', '
 // Backup-Erinnerung für Administratoren
 $backupHint = '';
 if (user_can('manage_system')) {
-    $files = glob(CMS_ROOT . '/data/backups/backup-*.zip') ?: [];
+    $files = array_merge(glob(CMS_ROOT . '/data/backups/backup-*.zip') ?: [], glob(CMS_ROOT . '/data/backups/auto-backup-*.zip') ?: []);
     $lastBackup = $files ? max(array_map('filemtime', $files)) : 0;
     $hasContent = ($counts['page'] + $counts['post']) > 3;
     if ($hasContent && (!$lastBackup || $lastBackup < time() - 30 * 86400)) {

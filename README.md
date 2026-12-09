@@ -88,18 +88,18 @@ Ohne diese Regeln läuft das CMS trotzdem. Die Adressen sehen dann aber so aus: 
 | Bereich | Was du dort machst |
 |---|---|
 | **Übersicht** | Schnellzugriff, Besucher der letzten 14 Tage, zuletzt bearbeitete Inhalte, Hinweise |
-| **Seiten** | Seiten anlegen und als Baum ordnen (Unterseiten), Papierkorb |
+| **Seiten** | Seiten anlegen und als Baum ordnen (Unterseiten), mehrere auf einmal veröffentlichen oder löschen, Papierkorb |
 | **Beiträge** | Blog-Beiträge schreiben, Kategorien und Schlagwörter vergeben |
 | **Abschnitte** | Wiederverwendbare Inhalte, die du in viele Seiten einbaust |
-| **Mediathek** | Bilder und Dateien hochladen und Alternativtexte pflegen |
+| **Mediathek** | Bilder und Dateien hochladen, Bilder zuschneiden und drehen, Alternativtexte pflegen |
 | **Nachrichten** | Alles, was über Kontaktformulare geschickt wurde |
 | **Statistik** | Seitenaufrufe, Besucher, beliebte Seiten und Herkunft |
 | **Menüs** | Links für Kopf- und Fußzeile anlegen und sortieren |
-| **Design** | Theme wählen oder als ZIP hochladen, Farben, Schriften, Logo und eigenes CSS |
+| **Design** | Theme wählen oder als ZIP hochladen, Farben, Schriften, Logo, Social Media und eigenes CSS |
 | **Plugins** | Erweiterungen hochladen, aktivieren und deaktivieren |
 | **Benutzer** | Weitere Personen einladen (Administrator oder Redakteur) |
-| **Einstellungen** | *Allgemein* (Startseite, Blog, Cache, Statistik), *E-Mail* und *Weiterleitungen* |
-| **Backup & Update** | Backups herunterladen, Updates einspielen, Server-Infos |
+| **Einstellungen** | *Allgemein* (Startseite, Blog, Cache, Statistik), *E-Mail* und *Weiterleitungen* (mit Liste „Seite nicht gefunden“) |
+| **Backup & Update** | Backups erstellen und herunterladen, automatische Backups, Updates einspielen, Server-Infos |
 | **Mein Profil** | Name, Passwort, Darstellung (hell/dunkel) und Zwei-Faktor-Anmeldung |
 
 **Rollen:** *Redakteure* dürfen Seiten, Beiträge, Abschnitte, Kategorien, Medien und Menüs bearbeiten. Design, Plugins, Benutzer, Einstellungen, Nachrichten, Statistik sowie Backup & Update sind für sie gesperrt. Auch den Block „HTML“ dürfen nur Administratoren einfügen oder ändern.
@@ -131,6 +131,23 @@ Unter **Mein Profil → Zwei-Faktor-Anmeldung** richtest du sie in einer Minute 
 3. Die **8 Notfall-Codes** ausdrucken oder sicher speichern. Jeder Code funktioniert genau einmal, falls das Handy weg ist.
 
 Hast du dich ausgesperrt, kann ein anderer Administrator sie unter *Benutzer → (Person bearbeiten) → Zwei-Faktor-Anmeldung ausschalten* abschalten.
+
+### Hinweis „Erstellt mit Baustein CMS“
+
+Ganz unten auf jeder Seite deiner Website steht in kleiner Schrift *Erstellt mit Baustein CMS · © 2026 Pascii*. Der Hinweis steht auch unten in der Verwaltung und auf der Anmeldeseite. „Baustein CMS“ führt zur Projektseite auf GitHub, „Pascii“ zum GitHub-Profil des Entwicklers.
+
+- Er passt sich dem Design an: Er erscheint am Ende der Fußzeile und übernimmt deren Farben.
+- Er gehört fest zu Baustein CMS. Du kannst ihn im Verwaltungsbereich nicht ändern oder ausblenden, auch nicht mit einem anderen Theme oder mit „Eigenem CSS“.
+- Deinen eigenen Text in der Fußzeile (*Design → Fußzeile*) stellst du weiterhin selbst ein. Der Hinweis steht darunter.
+
+### Social Media in der Fußzeile
+
+Unter *Design → Social Media* trägst du deine Profile ein: Instagram, Facebook, WhatsApp, YouTube, TikTok, LinkedIn, Xing, X und Pinterest. Für jedes ausgefüllte Feld erscheint ein rundes Symbol in der Fußzeile deiner Website. Ein Klick darauf öffnet dein Profil in einem neuen Tab.
+
+- Du kannst die ganze Adresse eintragen (`https://www.instagram.com/baeckerei.sonne`), sie ohne `https://` schreiben oder nur `@name`.
+- Bei WhatsApp reicht deine Handynummer, z. B. `0170 1234567`. Ohne Ländervorwahl wird Deutschland (+49) angenommen. Für Österreich schreibst du `+43 …`, für die Schweiz `+41 …`.
+- Leere Felder erscheinen nicht. Ist kein Feld ausgefüllt, bleibt die Fußzeile wie bisher.
+- Alle mitgelieferten Themes zeigen die Symbole. Sie übernehmen die Farben der Fußzeile.
 
 ### Dunkle Darstellung
 
@@ -166,6 +183,14 @@ Jede Speicherung einer Seite oder eines Beitrags wird als Version gesichert, die
 
 Gelöschte Seiten und Beiträge landen zuerst im Papierkorb. Dort kannst du sie wiederherstellen; sie kommen dann als Entwurf zurück. Nach **30 Tagen** werden sie endgültig gelöscht. Du kannst den Papierkorb auch vorher leeren.
 
+### Mehrere Seiten auf einmal bearbeiten
+
+In den Listen unter *Seiten*, *Beiträge* und *Abschnitte* hat jede Zeile vorne ein Kästchen. Hake die gewünschten Einträge an (das Kästchen oben in der Kopfzeile wählt alle aus), wähle über der Liste aus, was passieren soll, und klicke auf **Anwenden**:
+
+- **Veröffentlichen** oder **Zum Entwurf machen** (dann ist der Eintrag für Besucher nicht mehr sichtbar)
+- **In den Papierkorb**
+- Im Papierkorb: **Wiederherstellen** oder **Endgültig löschen** (mit Sicherheitsabfrage)
+
 ### Weiterleitungen
 
 *Einstellungen → Weiterleitungen* zeigt alle Weiterleitungen und wie oft sie benutzt wurden.
@@ -174,10 +199,28 @@ Gelöschte Seiten und Beiträge landen zuerst im Papierkorb. Dort kannst du sie 
 - **Von Hand:** z. B. von alten Adressen nach einem Umzug von WordPress (`/2019/05/mein-artikel` → `/blog/mein-artikel`) oder auf eine externe Seite
 - Wahlweise **301** (dauerhaft, für Suchmaschinen) oder **302** (vorübergehend)
 
+**Seite nicht gefunden:** Darunter steht eine Liste der Adressen, die Besucher aufgerufen haben, die es auf deiner Website aber nicht gibt, z. B. alte Links oder Tippfehler. Du siehst, wie oft und wann zuletzt das passiert ist und von welcher Seite der Link kam.
+
+- Neben jeder Adresse schlägt das CMS eine passende Seite vor. Ein Klick auf **Weiterleiten** legt die Weiterleitung an, und die Adresse verschwindet aus der Liste. Du kannst das Ziel vorher ändern.
+- **Entfernen** nimmt eine Adresse aus der Liste, **Liste leeren** alle.
+- Typische Anfragen von Angreifern (z. B. nach `wp-login.php` oder `.env`) werden nicht gezählt, ebenso Bots. Ausnahme sind große Suchmaschinen wie Google und Bing, weil sie oft noch alte Links aufrufen. Einträge, die 90 Tage nicht mehr aufgerufen wurden, verschwinden von selbst. Es werden höchstens 300 Adressen gemerkt.
+
 ### Bilder in mehreren Größen und WebP
 
 Beim Hochladen erzeugt das CMS automatisch kleinere Fassungen jedes Bildes, sofern der Server WebP unterstützt, auch als WebP. Der Browser lädt dann nur die Größe, die er wirklich braucht. Gerade auf dem Handy ist das deutlich schneller.
 Für Bilder, die schon vor dem Update hochgeladen wurden, gibt es in der *Mediathek* den Knopf **Bildgrößen für alle Bilder neu erzeugen**.
+
+### Bilder zuschneiden und drehen
+
+Klicke in der *Mediathek* (auch im Fenster „Bild auswählen“ beim Bearbeiten einer Seite) auf ein Bild und dann auf **Zuschneiden & drehen**.
+
+- **Links drehen** und **Rechts drehen** drehen um 90°, **Spiegeln** tauscht links und rechts.
+- Den hellen Rahmen ziehst du an den Ecken und Kanten auf den gewünschten Ausschnitt. Mit der Maus in der Mitte (oder den Pfeiltasten) verschiebst du ihn.
+- Unter **Format** gibst du ein festes Seitenverhältnis vor, z. B. **1:1** für ein quadratisches Bild oder **16:9** für ein breites Titelbild.
+- **Speichern** ändert das Bild selbst. Es erscheint sofort überall bearbeitet, wo es schon verwendet wird.
+- **Als Kopie speichern** legt ein neues Bild an (Name mit „-bearbeitet“) und lässt das Original unverändert.
+
+Das funktioniert mit JPG, PNG und WebP. Der Server braucht dafür die PHP-Erweiterungen GD und (für JPG) EXIF. Die haben fast alle Webhoster. Fehlt eine, erscheint der Knopf nicht.
 
 ### Seiten-Cache
 
@@ -210,6 +253,15 @@ Die Übersicht erinnert dich, wenn das letzte Backup länger als 30 Tage her ist
 3. Bei MySQL zusätzlich die Datei `datenbank.sql` mit phpMyAdmin (Reiter „Importieren“) in die Datenbank aus `config.php` einspielen. Bei SQLite ist nichts weiter zu tun.
 
 Eine Anleitung liegt auch als `BACKUP-LIESMICH.txt` in jedem Backup.
+
+### Automatische Backups
+
+Unter *Backup & Update → Automatische Backups* legst du fest, wie oft das CMS von selbst ein Backup anlegt: **täglich**, **wöchentlich** (voreingestellt), **monatlich** oder **nie**. Mit dem Häkchen „Mit Bildern und Dateien“ kommen auch die hochgeladenen Dateien hinein.
+
+- Das Backup entsteht im Hintergrund, wenn jemand die Website oder die Verwaltung aufruft. Niemand muss darauf warten.
+- Die letzten 3 automatischen Backups bleiben in `data/backups/` liegen, ältere werden gelöscht. Sie sind in der Liste mit „automatisch“ markiert. Deine Backups per Klick (die letzten 5) zählen getrennt.
+- Ist auf dem Server zu wenig Platz, wird kein Backup angelegt. Das CMS versucht es nach 6 Stunden noch einmal, und unter *Backup & Update* erscheint ein Hinweis.
+- Ein automatisches Backup liegt nur auf deinem Server. Lade ab und zu eines herunter und bewahre es woanders auf, z. B. auf deinem Computer.
 
 ### Updates
 
@@ -319,7 +371,11 @@ Ein Theme ist ein Ordner unter `themes/` mit mindestens einer `theme.json`:
 
 **CSS-Variablen** aus den Design-Einstellungen: `--accent`, `--accent-contrast`, `--font-body`, `--font-heading`, `--btn-radius`, `--radius`. Das Standard-Theme definiert außerdem `--bg`, `--surface`, `--text`, `--muted`, `--border` und weitere Variablen. Ein dunkles Theme muss deshalb oft nur diese Werte überschreiben.
 
-**Nützliche Funktionen in Templates:** `head()`, `admin_bar()`, `footer_scripts()`, `nav_menu('main')`, `site_name()`, `site_logo_html()`, `url('pfad')`, `responsive_img($bild, $alt, $sizes)`, `post_terms_html($postId)` und `e($text)` (sicher ausgeben).
+**Hinweis auf Baustein CMS:** Der Kern setzt *Erstellt mit Baustein CMS · © Pascii* automatisch in jede Seite ein: ans Ende von `<footer class="site-footer">`, ohne eine solche Fußzeile direkt vor `</body>`. Dein Theme muss dafür nichts tun und kann den Hinweis nicht entfernen.
+
+**Social Media:** `social_links_html()` gibt die Symbole aus *Design → Social Media* als Liste aus (`<ul class="social-links">`), leer, wenn nichts eingetragen ist. Das Standard-Theme zeigt sie in der Fußzeile. Ein Theme mit eigener `layout.php` muss den Aufruf selbst einbauen. Einzelne Symbole bekommst du mit `social_icon('instagram')`, die eingetragenen Adressen mit `social_links()`.
+
+**Nützliche Funktionen in Templates:** `head()`, `admin_bar()`, `footer_scripts()`, `nav_menu('main')`, `site_name()`, `site_logo_html()`, `url('pfad')`, `responsive_img($bild, $alt, $sizes)`, `post_terms_html($postId)`, `social_links_html()` und `e($text)` (sicher ausgeben).
 
 ---
 
@@ -394,7 +450,7 @@ Optionen pro Feld: `label`, `default`, `half` (halbe Breite), `options` (bei `se
 | `init`, `before_route` | `route`, `custom_route` |
 | `head`, `body_open`, `footer` | `document_title`, `body_class` |
 | `post_saved`, `post_deleted` | `save_post_data`, `render_block` |
-| `media_uploaded`, `media_deleted` | `post_types`, `page_templates`, `post_url` |
+| `media_uploaded`, `media_edited`, `media_deleted` | `post_types`, `page_templates`, `post_url` |
 | `login`, `settings_saved` | `menu_locations`, `menu_items` |
 | `contact_form_sent`, `cache_cleared` | `media_allowed_types`, `media_size_widths` |
 | `admin_init`, `admin_head`, `admin_footer` | `admin_nav`, `editor_caps`, `block_categories` |
