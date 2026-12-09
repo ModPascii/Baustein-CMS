@@ -92,5 +92,6 @@ $flashes = take_flashes();
       <p class="login-foot"><a href="<?= e(admin_url('lost')) ?>">Passwort vergessen?</a> · <a href="<?= e(url('')) ?>">Zur Website</a></p>
     <?php endif; ?>
   </main>
+  <?= admin_credit() ?>
 </body>
 </html>

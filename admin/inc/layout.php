@@ -188,6 +188,7 @@ function admin_footer(): void
     ];
     ?>
     </main>
+    <div class="admin-credit"><?= admin_credit() ?></div>
   </div>
 </div>
 <div class="nav-backdrop" onclick="document.body.classList.remove('nav-open')"></div>
@@ -200,6 +201,15 @@ function admin_footer(): void
 </body>
 </html>
 <?php
+}
+
+/**
+ * Hinweis „Erstellt mit Baustein CMS · © Pascii“ unten in der Verwaltung und auf der Anmeldeseite.
+ * function_exists: Bei einem Update wird der Ordner admin/ kurz vor core/ ersetzt.
+ */
+function admin_credit(): string
+{
+    return function_exists('cms_credit_html') ? cms_credit_html() : '';
 }
 
 /** Bild-/Datei-Auswahl für Formulare (Logo, Beitragsbild …) */

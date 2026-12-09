@@ -4,6 +4,8 @@
  */
 defined('CMS') or exit;
 
+require_once __DIR__ . '/credit.php';
+
 /** HTML-sicher ausgeben */
 function e($v): string
 {

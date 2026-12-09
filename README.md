@@ -132,6 +132,14 @@ Unter **Mein Profil → Zwei-Faktor-Anmeldung** richtest du sie in einer Minute 
 
 Hast du dich ausgesperrt, kann ein anderer Administrator sie unter *Benutzer → (Person bearbeiten) → Zwei-Faktor-Anmeldung ausschalten* abschalten.
 
+### Hinweis „Erstellt mit Baustein CMS“
+
+Ganz unten auf jeder Seite deiner Website steht in kleiner Schrift *Erstellt mit Baustein CMS · © 2026 Pascii*. Der Hinweis steht auch unten in der Verwaltung und auf der Anmeldeseite.
+
+- Er passt sich dem Design an: Er erscheint am Ende der Fußzeile und übernimmt deren Farben.
+- Er gehört fest zu Baustein CMS. Du kannst ihn im Verwaltungsbereich nicht ändern oder ausblenden, auch nicht mit einem anderen Theme oder mit „Eigenem CSS“.
+- Deinen eigenen Text in der Fußzeile (*Design → Fußzeile*) stellst du weiterhin selbst ein. Der Hinweis steht darunter.
+
 ### Dunkle Darstellung
 
 Oben rechts im Verwaltungsbereich schaltet das **Mond-Symbol** auf dunkel um, die **Sonne** wieder auf hell. Die Wahl gilt nur für dich und wird gespeichert, auch für die Anmeldeseite.
@@ -318,6 +326,8 @@ Ein Theme ist ein Ordner unter `themes/` mit mindestens einer `theme.json`:
 | `404.php`, `maintenance.php` | Fehlerseite und Wartungsmodus |
 
 **CSS-Variablen** aus den Design-Einstellungen: `--accent`, `--accent-contrast`, `--font-body`, `--font-heading`, `--btn-radius`, `--radius`. Das Standard-Theme definiert außerdem `--bg`, `--surface`, `--text`, `--muted`, `--border` und weitere Variablen. Ein dunkles Theme muss deshalb oft nur diese Werte überschreiben.
+
+**Hinweis auf Baustein CMS:** Der Kern setzt *Erstellt mit Baustein CMS · © Pascii* automatisch in jede Seite ein: ans Ende von `<footer class="site-footer">`, ohne eine solche Fußzeile direkt vor `</body>`. Dein Theme muss dafür nichts tun und kann den Hinweis nicht entfernen.
 
 **Nützliche Funktionen in Templates:** `head()`, `admin_bar()`, `footer_scripts()`, `nav_menu('main')`, `site_name()`, `site_logo_html()`, `url('pfad')`, `responsive_img($bild, $alt, $sizes)`, `post_terms_html($postId)` und `e($text)` (sicher ausgeben).
 

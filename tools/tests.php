@@ -29,6 +29,7 @@ function set_setting(string $n, $v): void
 
 $root = dirname(__DIR__);
 require $root . '/core/updates.php';
+require $root . '/core/credit.php';
 
 $ok = 0;
 $fail = 0;
@@ -122,6 +123,19 @@ check('keine Quelle', update_source() === '');
 set_setting('update_auto', '1');
 update_auto_check(); // darf ohne Quelle nichts tun (und nichts ins Netz schicken)
 check('automatische Prüfung ohne Quelle', setting('update_cache') !== '' && update_cached() === null);
+
+/* Hinweis „Erstellt mit Baustein CMS · © Pascii“ ---------------------------------- */
+$credit = cms_credit_html();
+check('Hinweis nennt Baustein CMS und Pascii', strpos($credit, 'Baustein CMS') !== false && strpos($credit, 'Pascii') !== false && strpos($credit, '©') !== false);
+check('Copyright-Jahr 2026', cms_credit_years(2026) === '2026');
+check('Copyright-Zeitraum ab 2027', cms_credit_years(2028) === '2026–2028');
+$page = '<html><body><main><article><footer>Autor</footer></article></main>'
+    . '<footer class="site-footer dunkel"><div class="footer-bottom">© 2026 Bäckerei</div></footer><script></script></body></html>';
+check('Hinweis am Ende der Fußzeile des Themes', insert_cms_credit($page) === str_replace('</div></footer>', '</div>' . $credit . '</footer>', $page));
+$page = '<html><body><p>Ohne Fußzeile</p></BODY></html>';
+check('Hinweis vor </body>, wenn das Theme keine Fußzeile hat', insert_cms_credit($page) === '<html><body><p>Ohne Fußzeile</p>' . $credit . '</BODY></html>');
+check('Hinweis auch ohne </body>', insert_cms_credit('<p>Nur Text</p>') === '<p>Nur Text</p>' . $credit);
+check('Hinweis genau einmal', substr_count(insert_cms_credit('<body><footer class="site-footer"></footer></body>'), 'bs-credit') === 1);
 
 echo "$ok Tests bestanden, $fail fehlgeschlagen\n";
 exit($fail > 0 ? 1 : 0);

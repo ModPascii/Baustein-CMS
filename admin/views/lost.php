@@ -53,5 +53,6 @@ if (is_post()) {
     <?php endif; ?>
     <p class="login-foot"><a href="<?= e(admin_url('login')) ?>">← Zurück zur Anmeldung</a></p>
   </main>
+  <?= admin_credit() ?>
 </body>
 </html>

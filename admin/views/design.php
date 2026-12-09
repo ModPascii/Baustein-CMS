@@ -205,7 +205,7 @@ admin_header('Design', 'design', [
       <div class="field">
         <label for="footer_text">Text in der Fußzeile</label>
         <input type="text" id="footer_text" name="footer_text" value="<?= e(setting('footer_text', '© {jahr} {name}')) ?>">
-        <small>Platzhalter: <code>{jahr}</code> und <code>{name}</code></small>
+        <small>Platzhalter: <code>{jahr}</code> und <code>{name}</code>. Darunter steht immer „Erstellt mit Baustein CMS · © Pascii“.</small>
       </div>
       <?php if (user_can('unfiltered_html')): ?>
       <div class="field">

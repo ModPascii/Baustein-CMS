@@ -1,5 +1,12 @@
 # Änderungen
 
+## Nächste Version
+
+**Hinweis „Erstellt mit Baustein CMS“**
+- Ganz unten auf jeder Seite deiner Website steht jetzt in kleiner Schrift „Erstellt mit Baustein CMS · © 2026 Pascii“. Er passt sich deinem Design an und erscheint am Ende der Fußzeile.
+- Den gleichen Hinweis findest du unten in der Verwaltung und auf der Anmeldeseite.
+- Der Hinweis gehört fest zu Baustein CMS und lässt sich nicht ändern oder ausblenden. Deinen eigenen Fußzeilentext unter *Design* stellst du wie bisher selbst ein.
+
 ## 1.2.2
 
 **Dunkle Darstellung für den Verwaltungsbereich**
