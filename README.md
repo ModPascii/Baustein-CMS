@@ -278,6 +278,8 @@ In beiden Fällen gilt: Das CMS
 
 **Datenschutz:** Bei der Suche erfährt die Update-Quelle nur die Adresse deines Servers und die installierte Versionsnummer. Daten deiner Besucher oder Inhalte werden nicht übertragen. Die automatische Suche schaltest du unter *Backup & Update → Einstellungen* ab. Dann fragt das CMS nur noch, wenn du auf „Jetzt nach Updates suchen“ klickst.
 
+**Baustein CMS unterstützen:** Unten in der Übersicht steht für Administratoren eine kleine Box mit einem Spendenlink. Mit „Ausblenden“ verschwindet sie für die ganze Website, ein kleiner Link „Unterstützen“ bleibt bei den Angaben zur Version. Der Link kommt mit der Update-Info der offiziellen Quelle, es wird dafür nichts zusätzlich übertragen.
+
 **Andere Update-Quelle:** Unter *Backup & Update → Einstellungen → Andere Update-Quelle verwenden* kannst du statt der offiziellen Quelle eine andere eintragen (nur HTTPS, auch Weiterleitungen müssen auf HTTPS zeigen):
 
 - die Adresse eines Projekts auf **GitHub** oder **Codeberg**, z. B. `https://github.com/name/projekt`. Verwendet wird die neueste Veröffentlichung (Release) und die daran angehängte ZIP-Datei. Als „Pre-release“ markierte Veröffentlichungen werden übersprungen.

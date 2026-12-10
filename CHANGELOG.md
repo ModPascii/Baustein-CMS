@@ -11,6 +11,11 @@
 - Das CMS sucht einmal am Tag danach, zusammen mit der Suche nach CMS-Updates. Mit „Jetzt suchen“ unter *Plugins* fragst du sofort nach.
 - Jedes Plugin-Update ist digital unterschrieben und wird vor der Installation geprüft. Eigene Plugins werden nie ersetzt.
 
+**Baustein CMS unterstützen**
+- In der Übersicht der Verwaltung steht unten eine kleine Box „Baustein CMS unterstützen“. Wenn dir Baustein CMS gefällt, kannst du dort mit einer Spende die Weiterentwicklung unterstützen.
+- Die Box sehen nur Administratoren. Mit „Ausblenden“ verschwindet sie für die ganze Website. Danach bleibt unten in der Übersicht nur noch ein kleiner Link „Unterstützen“.
+- Deine Website und deine Besucher bekommen davon nichts zu sehen.
+
 ## 1.2.3
 
 **Hinweis „Erstellt mit Baustein CMS“**

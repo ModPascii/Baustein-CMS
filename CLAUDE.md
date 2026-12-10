@@ -35,3 +35,8 @@
 - Ein Plugin-Update wird nur verteilt, wenn du in `plugin.php` die Zeile `Version:` erhöhst. Braucht das Plugin dafür neue Funktionen aus dem Kern, setze `Requires CMS: X.Y.Z`.
 - Websites prüfen die Unterschrift mit `CMS_PLUGIN_KEY` in `core/bootstrap.php` (Code: `core/plugin-updates.php`). Neuer Schlüssel: `php tools/plugin-key.php`.
 - Der Autor in `plugin.php` muss gleich bleiben („Baustein CMS“), sonst wird das Plugin nicht aktualisiert.
+
+## Spendenlink (Box im Dashboard)
+- Fester Link: `CMS_DONATE_URL` in `core/credit.php`. Leer = Box unsichtbar.
+- Ohne neue Version ändern: im Text des neuesten Releases auf GitHub `<!-- spenden: https://… -->` ergänzen (oder `<!-- spenden: aus -->`). Websites übernehmen das bei der nächsten täglichen Update-Prüfung. Gilt nur für die offizielle Update-Quelle.
+- Ein neues Release ohne diese Zeile fällt auf `CMS_DONATE_URL` zurück. Die Zeile also in den CHANGELOG-Abschnitt schreiben oder `CMS_DONATE_URL` aktuell halten.

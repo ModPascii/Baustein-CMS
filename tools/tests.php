@@ -99,6 +99,25 @@ check('ältere Version ist nicht neuer', !update_is_newer(update_parse(['tag_nam
 check('Patch ist neuer', update_is_newer(update_parse(['tag_name' => 'v1.2.1'])));
 check('Beta ist älter als fertige Version', !update_is_newer(update_parse(['tag_name' => 'v1.2.0-beta1'])));
 
+/* Spendenlink aus der Update-Info ------------------------------------------ */
+check('Spendenlink aus Kommentar', update_parse(['tag_name' => 'v1.3.0', 'body' => "Neu\n<!-- spenden: https://buy.stripe.com/abc -->"])['donate'] === 'https://buy.stripe.com/abc');
+check('Spendenlink „aus“', update_parse(['tag_name' => 'v1.3.0', 'body' => '<!--spenden: aus-->'])['donate'] === 'aus');
+check('Spendenlink ohne HTTPS wird verworfen', update_parse(['tag_name' => 'v1.3.0', 'body' => '<!-- spenden: http://x.de -->'])['donate'] === '');
+check('Spendenlink mit Anführungszeichen wird verworfen', donate_clean('https://x.de/"><script>') === '');
+check('ohne Spendenlink leer', update_parse(['tag_name' => 'v1.3.0', 'body' => 'Neu'])['donate'] === '');
+check('Spendenlink im eigenen JSON', update_parse(['version' => '2.0.0', 'donate' => 'https://example.com/spenden'])['donate'] === 'https://example.com/spenden');
+check('Kommentar erscheint nicht in den Neuerungen', strpos(update_notes_html("Neu\n<!-- spenden: https://x.de -->"), 'spenden') === false);
+$GLOBALS['TEST_SETTINGS'] = [];
+check('ohne Prüfung gilt der feste Link', donate_url() === CMS_DONATE_URL);
+set_setting('update_cache', json_encode(['source' => '', 'version' => '1.3.0', 'donate' => 'https://example.com/neu']));
+check('Link aus der Update-Info hat Vorrang', donate_url() === 'https://example.com/neu');
+set_setting('update_cache', json_encode(['source' => '', 'version' => '1.3.0', 'donate' => 'aus']));
+check('„aus“ blendet die Box aus', donate_url() === '');
+set_setting('update_url', 'https://example.com/fremd.json');
+set_setting('update_cache', json_encode(['source' => 'https://example.com/fremd.json', 'version' => '1.3.0', 'donate' => 'https://fremd.example/']));
+check('fremde Update-Quelle ändert den Link nicht', donate_url() === CMS_DONATE_URL);
+$GLOBALS['TEST_SETTINGS'] = [];
+
 /* Eigenes JSON-Format -------------------------------------------------------- */
 $i = update_parse(['version' => '2.0.0', 'url' => 'https://example.com/b.zip', 'notes' => 'Hallo', 'sha256' => str_repeat('c', 64)]);
 check('JSON-Format', $i['version'] === '2.0.0' && $i['url'] === 'https://example.com/b.zip' && $i['sha256'] === str_repeat('c', 64));

@@ -45,6 +45,16 @@ if ($p === 'theme') {
     redirect(safe_admin_redirect((string) ($_POST['back'] ?? '')));
 }
 
+// Box „Baustein CMS unterstützen“ im Dashboard ausblenden (gilt für die ganze Website)
+if ($p === 'donate-hide') {
+    if (is_post() && user_can('manage_system')) {
+        csrf_check();
+        set_setting('donate_hidden', '1');
+        flash('success', 'Die Box ist ausgeblendet. Den Link „Unterstützen“ findest du weiterhin unten im Dashboard.');
+    }
+    redirect(admin_url('dashboard'));
+}
+
 // Automatisches Backup: admin_footer() stößt es im Hintergrund an, wenn eines fällig ist
 if ($p === 'backup-auto') {
     if (is_post() && csrf_valid()) {
