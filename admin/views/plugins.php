@@ -41,6 +41,15 @@ if (is_post()) {
         }
         redirect(admin_url('plugins'));
     }
+    if ($action === 'plugin_rollback' && isset($plugins[$slug])) {
+        try {
+            $v = plugin_rollback($slug);
+            flash('success', 'Plugin „' . $plugins[$slug]['name'] . '“ wurde auf Version ' . $v . ' zurückgesetzt.');
+        } catch (Throwable $e) {
+            flash('error', 'Zurücksetzen fehlgeschlagen: ' . $e->getMessage());
+        }
+        redirect(admin_url('plugins'));
+    }
     if ($action === 'plugin_update' && isset($plugins[$slug])) {
         try {
             $v = plugin_update_install($slug);
@@ -132,16 +141,20 @@ admin_header('Plugins', 'plugins');
   <?php foreach ($plugins as $slug => $pl):
       $on = in_array($slug, $active, true); ?>
     <div class="card plugin<?= $on ? ' is-active' : '' ?>">
-      <div class="plugin-icon"><?= admin_icon('puzzle') ?></div>
+      <?= admin_plugin_icon(plugin_local_icon($slug)) ?>
       <div class="plugin-body">
         <h3><?= e($pl['name']) ?> <?php if ($pl['version'] !== ''): ?><small class="muted">v<?= e($pl['version']) ?></small><?php endif; ?></h3>
         <p class="muted"><?= e($pl['description']) ?></p>
         <?php if ($pl['author'] !== ''): ?><p class="small muted">von <?= e($pl['author']) ?></p><?php endif; ?>
-        <?php if (isset($pluginUpdates[$slug])): ?><p class="small"><strong>Version <?= e($pluginUpdates[$slug]['version']) ?> ist verfügbar.</strong><?php if (trim($pluginUpdates[$slug]['notes']) !== ''): ?> <?= e($pluginUpdates[$slug]['notes']) ?><?php endif; ?></p><?php endif; ?>
+        <?php if (isset($pluginUpdates[$slug])): ?><p class="small"><strong>Version <?= e($pluginUpdates[$slug]['version']) ?> ist verfügbar.</strong></p><?php if (trim($pluginUpdates[$slug]['notes']) !== ''): ?><div class="small plugin-notes"><strong>Was ist neu:</strong><br><?= update_notes_html($pluginUpdates[$slug]['notes'], 800) ?></div><?php endif; ?><?php endif; ?>
+        <?php if ($canInstall && ($bk = plugin_backups($slug))): ?><p class="small muted">Gesicherte Vorgängerversion: v<?= e($bk[0]['version']) ?> vom <?= e(date('d.m.Y', $bk[0]['time'])) ?></p><?php endif; ?>
       </div>
       <form method="post" class="plugin-action">
         <?= csrf_field() ?>
         <input type="hidden" name="plugin" value="<?= e($slug) ?>">
+        <?php if ($canInstall && plugin_backups($slug)): ?>
+          <button class="btn btn-ghost btn-sm" name="action" value="plugin_rollback" data-confirm-click="Plugin „<?= e($pl['name']) ?>“ auf die gesicherte Version v<?= e(plugin_backups($slug)[0]['version']) ?> zurücksetzen?">Zurück zu v<?= e(plugin_backups($slug)[0]['version']) ?></button>
+        <?php endif; ?>
         <?php if (isset($pluginUpdates[$slug]) && $canInstall): ?>
           <button class="btn btn-primary btn-sm" name="action" value="plugin_update" data-confirm-click="Plugin „<?= e($pl['name']) ?>“ jetzt auf Version <?= e($pluginUpdates[$slug]['version']) ?> aktualisieren?">Aktualisieren</button>
         <?php endif; ?>

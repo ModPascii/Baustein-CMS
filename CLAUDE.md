@@ -35,6 +35,8 @@
 - Ein Plugin-Update wird nur verteilt, wenn du in `plugin.php` die Zeile `Version:` erhöhst. Braucht das Plugin dafür neue Funktionen aus dem Kern, setze `Requires CMS: X.Y.Z`.
 - Websites prüfen die Unterschrift mit `CMS_PLUGIN_KEY` in `core/bootstrap.php` (Code: `core/plugin-updates.php`). Neuer Schlüssel: `php tools/plugin-key.php`.
 - Der Autor in `plugin.php` muss gleich bleiben („Baustein CMS“), sonst wird das Plugin nicht aktualisiert.
+- „Was ist neu“: `plugins/<name>/CHANGELOG.md`, Abschnitt `## <Version>`. Bild im Katalog: `plugins/<name>/icon.svg` (≤ 12 KB, kein Script).
+- Seit 1.2.5 wird auch jede CMS-ZIP unterschrieben (`tools/sign.php` in `veroeffentlichen.yml`). Websites ab 1.2.5 lehnen Updates der offiziellen Quelle ohne gültige Unterschrift ab. Ohne Secret schlägt die Veröffentlichung fehl.
 
 ## Spendenlink (Box im Dashboard)
 - Fester Link: `CMS_DONATE_URL` in `core/credit.php`. Leer = Box unsichtbar.

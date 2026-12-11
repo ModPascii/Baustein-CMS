@@ -99,6 +99,13 @@ if (is_post()) {
                     if ($info['sha256'] !== '' && !hash_equals($info['sha256'], (string) hash_file('sha256', $zipFile))) {
                         throw new RuntimeException('Die heruntergeladene Datei ist unvollständig oder beschädigt. Das Update wurde nicht installiert. Bitte versuche es noch einmal.');
                     }
+                    // Offizielle Updates sind digital unterschrieben: Unterschrift prüfen
+                    if (update_signature_required()) {
+                        if ($info['sig'] === '') {
+                            throw new RuntimeException('Dieses Update ist nicht digital unterschrieben. Aus Sicherheitsgründen wurde es nicht installiert.');
+                        }
+                        update_verify_signature($zipFile, (string) http_get($info['sig'], 30), CMS_PLUGIN_KEY);
+                    }
                 } catch (Throwable $e) {
                     @unlink($zipFile);
                     throw $e;

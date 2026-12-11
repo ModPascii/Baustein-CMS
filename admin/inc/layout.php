@@ -88,6 +88,14 @@ function admin_theme_script(bool $remembered = false): string
         . '})(document.documentElement)</script>';
 }
 
+/** Vorschaubild eines Plugins (data:-Adresse) oder das Puzzle-Symbol */
+function admin_plugin_icon(string $icon): string
+{
+    return $icon !== ''
+        ? '<div class="plugin-icon has-image"><img src="' . e($icon) . '" alt="" width="28" height="28"></div>'
+        : '<div class="plugin-icon">' . admin_icon('puzzle') . '</div>';
+}
+
 function admin_nav(): array
 {
     $unread = user_can('read_messages') ? unread_messages() : 0;

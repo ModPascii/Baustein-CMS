@@ -1,6 +1,14 @@
 # Änderungen
 
-## Nächste Version
+## 1.2.5
+
+**Mehr Sicherheit bei Updates**
+- Jede neue Version von Baustein CMS ist jetzt digital unterschrieben. Deine Website prüft die Unterschrift vor dem Installieren. So kann niemand ein gefälschtes Update unterschieben. Das gilt ab dem nächsten Update nach diesem.
+
+**Plugin-Updates sicher ausprobieren**
+- Vor jedem Plugin-Update sichert das CMS die bisherige Version. Gefällt dir das Update nicht, setzt du das Plugin unter *Plugins* mit „Zurück zu v…“ auf die alte Version zurück.
+- Bei einem Plugin-Update steht jetzt dabei, was neu ist.
+- Jedes offizielle Plugin hat jetzt ein eigenes Bild im Katalog.
 
 **Neue Plugins im Katalog**
 - Der Katalog hat jetzt einen eigenen Menüpunkt **Plugin-Katalog** links in der Verwaltung. Dort siehst du auch, welche offiziellen Plugins du schon installiert hast.

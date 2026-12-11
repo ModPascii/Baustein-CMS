@@ -863,3 +863,6 @@ html.dark .sparkline polyline { stroke: #4b5363; }
 .plugin-update-status { margin: 0 0 1rem; gap: .5rem; align-items: center; }
 .plugin-update-status .danger { color: var(--danger); }
 .katalog-installed { margin-top: 32px; }
+.plugin-icon.has-image { background: #fff; }
+.plugin-icon.has-image img { display: block; width: 28px; height: 28px; }
+.plugin-notes { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
