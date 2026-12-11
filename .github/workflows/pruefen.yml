@@ -22,3 +22,6 @@ jobs:
 
       - name: Syntax prüfen und Probe-ZIP bauen
         run: php tools/build-release.php "$RUNNER_TEMP/probe"
+
+      - name: Plugins prüfen und packen
+        run: php tools/build-plugins.php "$RUNNER_TEMP/plugins"

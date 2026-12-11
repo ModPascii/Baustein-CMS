@@ -272,7 +272,7 @@ Unter *Backup & Update → Automatische Backups* legst du fest, wie oft das CMS 
 In beiden Fällen gilt: Das CMS
 
 1. legt vorher automatisch eine Sicherung der Programmdateien an (`data/backups/vor-update-….zip`),
-2. ersetzt `admin/`, `assets/`, `core/`, `index.php` und die mitgelieferten Themes und ergänzt neu mitgelieferte Plugins (ausgeschaltet),
+2. ersetzt `admin/`, `assets/`, `core/`, `index.php` und die mitgelieferten Themes, ergänzt neu mitgelieferte Plugins (ausgeschaltet) und ersetzt mitgelieferte Plugins, wenn das Update eine höhere Versionsnummer enthält,
 3. lässt `config.php`, `data/`, `uploads/`, eigene Themes und Plugins unverändert (eine gelöschte `install.php` bleibt gelöscht),
 4. passt die Datenbank beim nächsten Aufruf automatisch an.
 
@@ -286,6 +286,15 @@ In beiden Fällen gilt: Das CMS
 ```json
 { "version": "1.3.0", "url": "https://example.com/baustein-cms-1.3.0.zip", "notes": "Was neu ist", "sha256": "…" }
 ```
+
+### Plugin-Updates
+
+Die mitgelieferten Plugins bekommen Korrekturen und Neuerungen auch zwischen zwei CMS-Versionen. Einmal am Tag (zusammen mit der Suche nach CMS-Updates) fragt das CMS nach, ob es für deine installierten Plugins neuere Versionen gibt. Gibt es welche, steht in der Übersicht ein Hinweis, und unter *Plugins* erscheint beim jeweiligen Plugin der Knopf „Aktualisieren“. Mit „Jetzt suchen“ fragst du sofort nach.
+
+- Ein aktives Plugin bleibt nach dem Update aktiv, seine Einstellungen bleiben erhalten.
+- Aktualisiert werden nur Plugins, die schon installiert sind. Eigene Plugins bleiben unberührt, auch wenn sie gleich heißen, denn der Autor muss übereinstimmen.
+- **Sicherheit:** Die Liste der Plugin-Updates ist digital unterschrieben. Das CMS prüft die Unterschrift und die Prüfsumme jeder Datei, bevor es etwas installiert. Dafür braucht der Server die PHP-Erweiterung `sodium`, die bei PHP 8 fast immer dabei ist. Fehlt sie, steht unter *Plugins* ein Hinweis, und Plugins aktualisierst du per ZIP-Datei.
+- Die Plugin-Updates kommen von GitHub (Release „plugins“ im Projekt). Dabei erfährt GitHub nur die Adresse deines Servers und die CMS-Version.
 
 **Von Hand** geht es natürlich weiterhin: `admin/`, `assets/`, `core/`, `index.php` und `themes/standard/` per FTP ersetzen. Die Datenbank wird beim nächsten Aufruf automatisch aktualisiert.
 
@@ -438,7 +447,7 @@ add_admin_page('mein-plugin', 'Mein Plugin', function () {
 });
 ```
 
-Danach aktivierst du es unter **Plugins**, oder du packst den Ordner als ZIP und lädst ihn dort hoch. Ein vollständiges Beispiel mit Einstellungsseite und eigenem Block findest du in `plugins/ankuendigung/plugin.php`.
+Danach aktivierst du es unter **Plugins**, oder du packst den Ordner als ZIP und lädst ihn dort hoch. Mit der optionalen Zeile `Requires CMS: 1.2.4` im Kopf gibst du an, welche Version von Baustein CMS das Plugin mindestens braucht. Ein vollständiges Beispiel mit Einstellungsseite und eigenem Block findest du in `plugins/ankuendigung/plugin.php`.
 
 **Feldtypen für Blöcke:** `text`, `url`, `textarea`, `code`, `number`, `range`, `select`, `checkbox`, `color`, `richtext`, `image`, `images`, `file`, `repeater`.
 Optionen pro Feld: `label`, `default`, `half` (halbe Breite), `options` (bei `select`), `help`.

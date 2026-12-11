@@ -38,6 +38,8 @@ require $root . '/core/credit.php';
 require $root . '/core/social.php';
 require $root . '/core/redirects.php';
 require $root . '/core/media.php';
+require $root . '/core/plugins.php';
+require $root . '/core/plugin-updates.php';
 
 $ok = 0;
 $fail = 0;
@@ -190,6 +192,59 @@ for ($i = 0; $i < 510; $i++) {
 }
 check('höchstens 500 Versionen', count(media_versions()) === 500 && media_version('uploads/x/509.jpg') === '509' && media_version('uploads/x/0.jpg') === '');
 check('GIF und SVG lassen sich nicht bearbeiten', !media_can_edit(['path' => 'uploads/a.gif']) && !media_can_edit(['path' => 'uploads/a.svg']));
+
+/* Plugin-Updates -------------------------------------------------------------------- */
+foreach (glob($root . '/plugins/*/plugin.php') ?: [] as $pf) {
+    $ph = plugin_header($pf);
+    check('Plugin ' . basename(dirname($pf)) . ' hat Name, Version und Autor', $ph['name'] !== '' && $ph['author'] !== '' && preg_match('~^\d+(\.\d+)*~', $ph['version']) === 1);
+}
+$mine = ['version' => '1.0', 'author' => 'Baustein CMS'];
+check('höhere Version ist ein Update', plugin_is_update(['version' => '1.1', 'author' => 'Baustein CMS'], $mine));
+check('gleiche Version ist kein Update', !plugin_is_update(['version' => '1.0', 'author' => 'Baustein CMS'], $mine));
+check('ältere Version ist kein Update', !plugin_is_update(['version' => '0.9', 'author' => 'Baustein CMS'], $mine));
+check('anderer Autor ist kein Update', !plugin_is_update(['version' => '2.0', 'author' => 'Jemand'], $mine));
+check('eigenes Plugin ohne Version wird nie ersetzt', !plugin_is_update(['version' => '2.0', 'author' => 'Baustein CMS'], ['version' => '', 'author' => 'Baustein CMS']));
+check('Autor ohne Groß-/Kleinschreibung', plugin_is_update(['version' => '1.0.1', 'author' => 'baustein cms'], $mine));
+
+$kp = sodium_crypto_sign_keypair();
+$pub = base64_encode(sodium_crypto_sign_publickey($kp));
+$listJson = json_encode(['format' => 1, 'plugins' => [
+    'karte' => ['name' => 'Karte', 'version' => '1.1', 'author' => 'Baustein CMS', 'url' => 'https://example.org/karte-1.1.zip', 'sha256' => str_repeat('a', 64)],
+    'termine' => ['name' => 'Termine', 'version' => '2.0', 'author' => 'Baustein CMS', 'requires' => '9.0', 'url' => 'https://example.org/t.zip', 'sha256' => str_repeat('b', 64)],
+    'ohne-summe' => ['version' => '5.0', 'author' => 'Baustein CMS', 'url' => 'https://example.org/x.zip'],
+    'nur-http' => ['version' => '5.0', 'author' => 'Baustein CMS', 'url' => 'http://example.org/x.zip', 'sha256' => str_repeat('c', 64)],
+    '../boese' => ['version' => '5.0', 'author' => 'Baustein CMS', 'url' => 'https://example.org/x.zip', 'sha256' => str_repeat('c', 64)],
+]]);
+$sig = base64_encode(sodium_crypto_sign_detached($listJson, sodium_crypto_sign_secretkey($kp)));
+$parsed = plugin_updates_parse($listJson, $sig, $pub);
+check('unterschriebene Liste wird gelesen', isset($parsed['karte'], $parsed['termine']) && $parsed['karte']['version'] === '1.1');
+check('Einträge ohne Prüfsumme, ohne HTTPS oder mit falschem Namen werden verworfen', count($parsed) === 2);
+$threw = function (callable $f): bool {
+    try {
+        $f();
+    } catch (RuntimeException $e) {
+        return true;
+    }
+    return false;
+};
+check('veränderte Liste wird abgelehnt', $threw(function () use ($listJson, $sig, $pub) {
+    plugin_updates_parse(str_replace('1.1', '9.9', $listJson), $sig, $pub);
+}));
+check('fremder Schlüssel wird abgelehnt', $threw(function () use ($listJson, $sig) {
+    plugin_updates_parse($listJson, $sig, base64_encode(sodium_crypto_sign_publickey(sodium_crypto_sign_keypair())));
+}));
+check('fehlende Unterschrift wird abgelehnt', $threw(function () use ($listJson, $pub) {
+    plugin_updates_parse($listJson, '', $pub);
+}));
+$inst = [
+    'karte' => ['version' => '1.0', 'author' => 'Baustein CMS'],
+    'termine' => ['version' => '1.0', 'author' => 'Baustein CMS'],
+];
+$m = plugin_updates_match($inst, $parsed, '1.2.4');
+check('Update nur für installierte Plugins mit passender CMS-Version', array_keys($m) === ['karte']);
+check('nicht installierte Plugins werden nicht angeboten', plugin_updates_match([], $parsed, '1.2.4') === []);
+check('eigenes Plugin mit gleichem Ordnernamen wird nicht ersetzt', plugin_updates_match(['karte' => ['version' => '1.0', 'author' => 'Ich']], $parsed, '1.2.4') === []);
+check('Bootstrap enthält einen gültigen öffentlichen Schlüssel', preg_match("/define\\('CMS_PLUGIN_KEY',\\s*'([^']+)'\\)/", (string) file_get_contents($root . '/core/bootstrap.php'), $km) === 1 && strlen((string) base64_decode($km[1], true)) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES);
 
 echo "$ok Tests bestanden, $fail fehlgeschlagen\n";
 exit($fail > 0 ? 1 : 0);

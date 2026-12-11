@@ -28,3 +28,9 @@
 3. Pull Request öffnen. Nach dem Merge baut `.github/workflows/veroeffentlichen.yml` die ZIP und veröffentlicht das Release `vX.Y.Z` mit den Neuerungen aus `CHANGELOG.md`.
 - Eine Testversion bekommt einen Zusatz, z. B. `1.3.0-beta1`. Sie wird als „Pre-release“ veröffentlicht und nicht an die Websites verteilt.
 - Ohne neue Versionsnummer wird nichts veröffentlicht. Kleine Änderungen können also gesammelt werden.
+
+## Plugin-Updates
+- Die mitgelieferten Plugins werden zusätzlich einzeln verteilt: `.github/workflows/plugins.yml` packt bei jeder Änderung an `plugins/` auf `main` alle Plugins, schreibt `plugins.json` und unterschreibt sie mit dem Secret `PLUGIN_SIGNING_KEY`. Alles liegt im Release `plugins` (Pre-release, damit das CMS-Release „Latest“ bleibt). Fasse dieses Release nicht von Hand an.
+- Ein Plugin-Update wird nur verteilt, wenn du in `plugin.php` die Zeile `Version:` erhöhst. Braucht das Plugin dafür neue Funktionen aus dem Kern, setze `Requires CMS: X.Y.Z`.
+- Websites prüfen die Unterschrift mit `CMS_PLUGIN_KEY` in `core/bootstrap.php` (Code: `core/plugin-updates.php`). Neuer Schlüssel: `php tools/plugin-key.php`.
+- Der Autor in `plugin.php` muss gleich bleiben („Baustein CMS“), sonst wird das Plugin nicht aktualisiert.

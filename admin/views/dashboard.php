@@ -33,6 +33,11 @@ if (user_can('manage_system')) {
     update_auto_check();
     $update = update_available();
 }
+$pluginUpdates = [];
+if (user_can('manage_plugins')) {
+    plugin_updates_auto_check();
+    $pluginUpdates = plugin_updates_available();
+}
 
 admin_header('Dashboard', 'dashboard');
 ?>
@@ -52,6 +57,9 @@ admin_header('Dashboard', 'dashboard');
 
 <?php if ($update): ?>
   <div class="notice notice-info"><?= admin_icon('system') ?> <strong>Baustein CMS <?= e($update['version']) ?> ist verfügbar.</strong> Installiert ist Version <?= e(CMS_VERSION) ?>. <a href="<?= e(admin_url('system')) ?>#update">Ansehen und aktualisieren</a></div>
+<?php endif; ?>
+<?php if ($pluginUpdates): ?>
+  <div class="notice notice-info"><?= admin_icon('puzzle') ?> <strong><?= count($pluginUpdates) === 1 ? 'Für 1 Plugin ist ein Update verfügbar.' : 'Für ' . count($pluginUpdates) . ' Plugins sind Updates verfügbar.' ?></strong> <a href="<?= e(admin_url('plugins')) ?>">Ansehen und aktualisieren</a></div>
 <?php endif; ?>
 <?php if ($unread): ?>
   <div class="notice notice-info"><?= admin_icon('mail') ?> Du hast <strong><?= $unread ?> ungelesene Nachricht<?= $unread === 1 ? '' : 'en' ?></strong> aus dem Kontaktformular. <a href="<?= e(admin_url('messages', ['filter' => 'unread'])) ?>">Jetzt lesen</a></div>

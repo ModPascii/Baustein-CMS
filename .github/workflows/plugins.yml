@@ -1,0 +1,85 @@
+# Veröffentlicht Plugin-Updates, sobald sich auf „main“ etwas an den Plugins ändert.
+#
+# Ablauf: Jedes Plugin in plugins/ wird als ZIP gepackt → plugins.json mit Versionen und Prüfsummen
+# schreiben → mit dem geheimen Schlüssel (Secret PLUGIN_SIGNING_KEY) unterschreiben → alles im
+# Release „plugins“ ablegen. Websites fragen dort einmal am Tag nach und bieten ein Update an,
+# wenn die Versionsnummer eines installierten Plugins höher ist.
+#
+# Das Release „plugins“ ist als Pre-release markiert. So bleibt das neueste CMS-Release
+# weiterhin „Latest“, und die CMS-Updates funktionieren wie bisher.
+# Ein Plugin-Update wird nur verteilt, wenn du in plugin.php die Zeile „Version:“ erhöhst.
+name: Plugins veröffentlichen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/**'
+      - 'tools/build-plugins.php'
+      - '.github/workflows/plugins.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugins
+  cancel-in-progress: false
+
+jobs:
+  plugins:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP-Erweiterung „zip“ sicherstellen
+        run: php -m | grep -qix zip || (sudo apt-get update -q && sudo apt-get install -y -q php-zip)
+
+      - name: Plugins packen und Liste unterschreiben
+        id: bau
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+        run: |
+          if [ -z "$PLUGIN_SIGNING_KEY" ]; then
+            echo "::warning::Das Secret PLUGIN_SIGNING_KEY fehlt. Plugin-Updates werden erst veröffentlicht, wenn es unter Settings → Secrets and variables → Actions eingetragen ist."
+            echo "weiter=nein" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          php tools/build-plugins.php dist-plugins "https://github.com/$GH_REPO/releases/download/plugins"
+          echo "weiter=ja" >> "$GITHUB_OUTPUT"
+
+      - name: Mit der veröffentlichten Liste vergleichen
+        id: v
+        if: steps.bau.outputs.weiter == 'ja'
+        run: |
+          mkdir -p alt
+          gh release download plugins -p plugins.json -D alt 2>/dev/null || true
+          if [ -f alt/plugins.json ] && cmp -s alt/plugins.json dist-plugins/plugins.json; then
+            echo "Die Plugins haben sich nicht geändert. Nichts zu tun."
+            echo "neu=nein" >> "$GITHUB_OUTPUT"
+          else
+            echo "neu=ja" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Im Release „plugins“ veröffentlichen
+        if: steps.v.outputs.neu == 'ja'
+        run: |
+          if ! gh release view plugins >/dev/null 2>&1; then
+            gh release create plugins \
+              --title "Plugin-Updates" \
+              --notes "Automatisch erstellt. Hier liegen die aktuellen Plugins von Baustein CMS als ZIP-Dateien und die unterschriebene Liste plugins.json, über die Websites Plugin-Updates finden. Bitte nicht von Hand ändern." \
+              --target "$GITHUB_SHA" \
+              --prerelease --latest=false
+          fi
+          # Erst die ZIP-Dateien, dann Liste und Unterschrift zusammen
+          gh release upload plugins dist-plugins/*.zip --clobber
+          gh release upload plugins dist-plugins/plugins.json dist-plugins/plugins.json.sig --clobber
+          # Alte ZIP-Dateien entfernen, die nicht mehr in der Liste stehen
+          for a in $(gh release view plugins --json assets --jq '.assets[].name'); do
+            case "$a" in plugins.json|plugins.json.sig) continue ;; esac
+            [ -f "dist-plugins/$a" ] || gh release delete-asset plugins "$a" --yes
+          done
+          echo "Veröffentlicht: https://github.com/$GH_REPO/releases/tag/plugins"

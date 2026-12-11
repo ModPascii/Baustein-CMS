@@ -32,6 +32,24 @@ if (is_post()) {
         }
         redirect(admin_url('plugins'));
     }
+    if ($action === 'plugin_check') {
+        try {
+            $found = plugin_updates_check();
+            flash('success', $found ? count($found) . ' Plugin-Update' . (count($found) === 1 ? ' ist' : 's sind') . ' verfügbar.' : 'Alle Plugins sind auf dem neuesten Stand.');
+        } catch (Throwable $e) {
+            flash('error', 'Die Suche nach Plugin-Updates hat nicht geklappt: ' . $e->getMessage());
+        }
+        redirect(admin_url('plugins'));
+    }
+    if ($action === 'plugin_update' && isset($plugins[$slug])) {
+        try {
+            $v = plugin_update_install($slug);
+            flash('success', 'Plugin „' . $plugins[$slug]['name'] . '“ wurde auf Version ' . $v . ' aktualisiert.');
+        } catch (Throwable $e) {
+            flash('error', 'Update fehlgeschlagen: ' . $e->getMessage());
+        }
+        redirect(admin_url('plugins'));
+    }
     if ($action === 'delete' && isset($plugins[$slug]) && !in_array($slug, $active, true)) {
         try {
             delete_package('plugin', $slug);
@@ -61,6 +79,12 @@ if (is_post()) {
     redirect(admin_url('plugins'));
 }
 
+// Einmal am Tag nach Plugin-Updates fragen
+plugin_updates_auto_check();
+$pluginUpdates = plugin_updates_available();
+$pluginUpdateWhy = plugin_updates_unavailable();
+$pluginUpdateCache = plugin_updates_cached();
+
 $errors = json_decode((string) setting('plugin_errors', '[]'), true) ?: [];
 if ($errors) {
     set_setting('plugin_errors', '[]');
@@ -85,6 +109,22 @@ admin_header('Plugins', 'plugins');
   </details>
 <?php endif; ?>
 
+<?php if ($pluginUpdates): ?>
+  <div class="notice notice-info"><?= admin_icon('system') ?> <strong><?= count($pluginUpdates) === 1 ? 'Für 1 Plugin ist ein Update verfügbar.' : 'Für ' . count($pluginUpdates) . ' Plugins sind Updates verfügbar.' ?></strong> Du findest den Knopf „Aktualisieren“ beim jeweiligen Plugin.</div>
+<?php endif; ?>
+<form method="post" class="inline-form plugin-update-status">
+  <?= csrf_field() ?>
+  <span class="small muted">
+    <?php if ($pluginUpdateWhy !== ''): ?>
+      <?= e($pluginUpdateWhy) ?>
+    <?php else: ?>
+      <?php if (!empty($pluginUpdateCache['checked'])): ?>Zuletzt nach Plugin-Updates gesucht am <?= e(date('d.m.Y', (int) $pluginUpdateCache['checked'])) ?> um <?= e(date('H:i', (int) $pluginUpdateCache['checked'])) ?> Uhr.<?php else: ?>Noch nicht nach Plugin-Updates gesucht.<?php endif; ?>
+      <?php if (($pluginUpdateCache['error'] ?? '') !== ''): ?> <span class="danger"><?= e($pluginUpdateCache['error']) ?></span><?php endif; ?>
+    <?php endif; ?>
+  </span>
+  <?php if ($pluginUpdateWhy === ''): ?><button class="btn btn-ghost btn-sm" name="action" value="plugin_check">Jetzt suchen</button><?php endif; ?>
+</form>
+
 <?php if (!$plugins): ?>
   <div class="card empty"><h2>Keine Plugins gefunden</h2><p class="muted">Der Ordner <code>plugins/</code> ist leer.</p></div>
 <?php else: ?>
@@ -97,10 +137,14 @@ admin_header('Plugins', 'plugins');
         <h3><?= e($pl['name']) ?> <?php if ($pl['version'] !== ''): ?><small class="muted">v<?= e($pl['version']) ?></small><?php endif; ?></h3>
         <p class="muted"><?= e($pl['description']) ?></p>
         <?php if ($pl['author'] !== ''): ?><p class="small muted">von <?= e($pl['author']) ?></p><?php endif; ?>
+        <?php if (isset($pluginUpdates[$slug])): ?><p class="small"><strong>Version <?= e($pluginUpdates[$slug]['version']) ?> ist verfügbar.</strong><?php if (trim($pluginUpdates[$slug]['notes']) !== ''): ?> <?= e($pluginUpdates[$slug]['notes']) ?><?php endif; ?></p><?php endif; ?>
       </div>
       <form method="post" class="plugin-action">
         <?= csrf_field() ?>
         <input type="hidden" name="plugin" value="<?= e($slug) ?>">
+        <?php if (isset($pluginUpdates[$slug]) && $canInstall): ?>
+          <button class="btn btn-primary btn-sm" name="action" value="plugin_update" data-confirm-click="Plugin „<?= e($pl['name']) ?>“ jetzt auf Version <?= e($pluginUpdates[$slug]['version']) ?> aktualisieren?">Aktualisieren</button>
+        <?php endif; ?>
         <?php if ($on): ?>
           <span class="badge badge-published">Aktiv</span>
           <button class="btn btn-secondary btn-sm" name="action" value="deactivate">Deaktivieren</button>

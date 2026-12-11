@@ -421,18 +421,7 @@ function install_package(string $zipFile, string $originalName, string $kind, bo
             if ($kind === 'theme' && $slug === 'standard') {
                 throw new RuntimeException('Das Standard-Theme wird nur mit einem CMS-Update ersetzt.');
             }
-            $old = tmp_dir('alt');
-            rcopy($target, $old . '/' . $slug);
-            rrmdir($target);
-            try {
-                rcopy($dir, $target);
-            } catch (Throwable $e) {
-                rrmdir($target);
-                rcopy($old . '/' . $slug, $target);
-                rrmdir($old);
-                throw $e;
-            }
-            rrmdir($old);
+            replace_dir($dir, $target);
         } else {
             rcopy($dir, $target);
         }
@@ -440,6 +429,37 @@ function install_package(string $zipFile, string $originalName, string $kind, bo
     } finally {
         rrmdir($dir);
     }
+}
+
+/** Ordner $target durch den Inhalt von $src ersetzen. Klappt das nicht, wird der alte Stand wiederhergestellt. */
+function replace_dir(string $src, string $target): void
+{
+    $old = tmp_dir('alt');
+    rcopy($target, $old . '/x');
+    rrmdir($target);
+    try {
+        rcopy($src, $target);
+    } catch (Throwable $e) {
+        rrmdir($target);
+        rcopy($old . '/x', $target);
+        rrmdir($old);
+        throw $e;
+    }
+    rrmdir($old);
+}
+
+/**
+ * Ist das Plugin im Ordner $new eine neuere Version des installierten Plugins in $installed?
+ * Nur für Plugins desselben Autors, damit ein eigenes Plugin mit gleichem Ordnernamen nie überschrieben wird.
+ */
+function plugin_dir_is_newer(string $new, string $installed): bool
+{
+    if (!is_file($new . '/plugin.php') || !is_file($installed . '/plugin.php')) {
+        return false;
+    }
+    $a = plugin_header($new . '/plugin.php');
+    $b = plugin_header($installed . '/plugin.php');
+    return plugin_is_update($a, $b);
 }
 
 /** Plugin- oder Theme-Ordner löschen */
@@ -476,6 +496,7 @@ function package_cms_version(string $dir): ?string
  * CMS aus einer ZIP-Datei aktualisieren.
  * Vorher wird automatisch eine Sicherung der Programmdateien angelegt (data/backups/vor-update-…zip).
  * config.php, data/, uploads/, eigene Themes und Plugins bleiben unverändert.
+ * Mitgelieferte Plugins werden ersetzt, wenn das Paket eine höhere Versionsnummer enthält.
  * Eine gelöschte install.php wird nicht wiederhergestellt.
  */
 function install_update(string $zipFile): string
@@ -492,6 +513,14 @@ function install_update(string $zipFile): string
         }
         if (version_compare($newVersion, CMS_VERSION, '<')) {
             throw new RuntimeException('Das Paket enthält Version ' . $newVersion . ', installiert ist aber schon ' . CMS_VERSION . '. Ein Zurückstufen ist nicht vorgesehen.');
+        }
+
+        // Mitgelieferte Plugins, die in einer neueren Version im Paket stecken
+        $pluginUpdates = [];
+        foreach (glob($dir . '/plugins/*', GLOB_ONLYDIR) ?: [] as $p) {
+            if (plugin_dir_is_newer($p, CMS_ROOT . '/plugins/' . basename($p))) {
+                $pluginUpdates[] = basename($p);
+            }
         }
 
         // 1. Sicherung der aktuellen Programmdateien
@@ -512,6 +541,9 @@ function install_update(string $zipFile): string
                 }
                 foreach (glob($dir . '/themes/*', GLOB_ONLYDIR) ?: [] as $t) {
                     zip_add_dir($zip, CMS_ROOT . '/themes/' . basename($t), 'themes/' . basename($t) . '/');
+                }
+                foreach ($pluginUpdates as $slug) {
+                    zip_add_dir($zip, CMS_ROOT . '/plugins/' . $slug, 'plugins/' . $slug . '/');
                 }
                 $zip->close();
             }
@@ -559,13 +591,22 @@ function install_update(string $zipFile): string
             @file_put_contents(CMS_ROOT . '/.htaccess', $new);
         }
 
-        // 4. Mitgelieferte Themes aktualisieren; mitgelieferte Plugins nur, wenn sie noch nicht existieren
+        // 4. Mitgelieferte Themes aktualisieren. Mitgelieferte Plugins werden ergänzt, wenn sie fehlen,
+        // und ersetzt, wenn das Paket eine neuere Version enthält (eigene Plugins bleiben unberührt).
         foreach (glob($dir . '/themes/*', GLOB_ONLYDIR) ?: [] as $t) {
             rcopy($t, CMS_ROOT . '/themes/' . basename($t));
         }
         foreach (glob($dir . '/plugins/*', GLOB_ONLYDIR) ?: [] as $p) {
-            if (!is_dir(CMS_ROOT . '/plugins/' . basename($p))) {
-                rcopy($p, CMS_ROOT . '/plugins/' . basename($p));
+            $target = CMS_ROOT . '/plugins/' . basename($p);
+            if (!is_dir($target)) {
+                rcopy($p, $target);
+            } elseif (in_array(basename($p), $pluginUpdates, true)) {
+                try {
+                    replace_dir($p, $target);
+                } catch (Throwable $e) {
+                    // Das CMS ist schon aktualisiert. Das Plugin bleibt dann in der alten Version.
+                    error_log('Baustein CMS: Plugin "' . basename($p) . '" konnte nicht aktualisiert werden: ' . $e->getMessage());
+                }
             }
         }
         if (function_exists('opcache_reset')) {
