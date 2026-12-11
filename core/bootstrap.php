@@ -3,11 +3,12 @@
  * Baustein CMS – Startdatei: lädt Konfiguration, Datenbank, Kernfunktionen und Plugins
  */
 define('CMS', true);
-define('CMS_VERSION', '1.2.4');
+define('CMS_VERSION', '1.2.5');
 define('CMS_ROOT', dirname(__DIR__));
 // Offizielle Quelle für Updates (GitHub- oder Codeberg-Projekt). Leer = keine voreingestellte Quelle.
 define('CMS_UPDATE_SOURCE', 'https://github.com/ModPascii/baustein-cms');
-// Liste der Plugin-Updates und öffentlicher Schlüssel, mit dem ihre Unterschrift geprüft wird (core/plugin-updates.php)
+// Liste der Plugin-Updates und öffentlicher Schlüssel, mit dem die Unterschrift von Plugin-Updates
+// (core/plugin-updates.php) und von offiziellen CMS-Updates (core/updates.php) geprüft wird
 define('CMS_PLUGIN_SOURCE', 'https://github.com/ModPascii/baustein-cms/releases/download/plugins/plugins.json');
 define('CMS_PLUGIN_KEY', 'Js+po68rDrwLpSer6/WR4gSSKHi1mXWqkQhrxC52DLo=');
 

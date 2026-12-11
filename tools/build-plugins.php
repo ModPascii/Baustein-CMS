@@ -8,6 +8,7 @@
  *  1. prüft jedes Plugin in plugins/ (plugin.php mit Name, Version und Autor, keine Syntaxfehler),
  *  2. packt jedes Plugin in <ordner>-<version>.zip (oberster Ordner = Ordnername des Plugins),
  *  3. schreibt plugins.json mit Version, Download-Adresse und SHA-256-Prüfsumme jedes Plugins,
+ *     dazu „Was ist neu“ aus CHANGELOG.md (Abschnitt „## <Version>“) und das Bild icon.svg,
  *  4. unterschreibt plugins.json, wenn die Umgebungsvariable PLUGIN_SIGNING_KEY den geheimen
  *     Schlüssel enthält (plugins.json.sig). Ohne Schlüssel wird nur geprüft und gebaut.
  *
@@ -102,6 +103,35 @@ foreach (glob($root . '/plugins/*/plugin.php') ?: [] as $file) {
     ];
     if ($h['requires'] !== '') {
         $entry['requires'] = $h['requires'];
+    }
+    // „Was ist neu“: Abschnitt „## <Version>“ aus CHANGELOG.md im Plugin-Ordner
+    if (is_file($dir . '/CHANGELOG.md')) {
+        $notes = '';
+        $found = false;
+        foreach (preg_split('/\R/', (string) file_get_contents($dir . '/CHANGELOG.md')) as $line) {
+            if (preg_match('/^##\s+(.+?)\s*$/', $line, $mm)) {
+                if ($found) {
+                    break;
+                }
+                $found = $mm[1] === $h['version'];
+                continue;
+            }
+            if ($found) {
+                $notes .= $line . "\n";
+            }
+        }
+        if (trim($notes) !== '') {
+            $entry['notes'] = trim($notes);
+        }
+    }
+    // Vorschaubild: icon.svg im Plugin-Ordner (höchstens 12 KB)
+    if (is_file($dir . '/icon.svg')) {
+        if (filesize($dir . '/icon.svg') > 12000 || stripos((string) file_get_contents($dir . '/icon.svg'), '<svg') === false) {
+            fwrite(STDERR, "plugins/$slug/icon.svg ist zu groß (höchstens 12 KB) oder kein SVG.\n");
+            $errors++;
+        } else {
+            $entry['icon'] = 'data:image/svg+xml;base64,' . base64_encode((string) file_get_contents($dir . '/icon.svg'));
+        }
     }
     $list[$slug] = $entry;
     echo str_pad($slug, 24) . ' ' . $h['version'] . "\n";

@@ -46,7 +46,8 @@ if ($why === '' && is_array($cache['list'] ?? null)) {
         }
     }
     uasort($installed, function ($a, $b) {
-        return strnatcasecmp((string) $a['name'], (string) $b['name']);
+        $k = ['Ä' => 'A', 'Ö' => 'O', 'Ü' => 'U', 'ä' => 'a', 'ö' => 'o', 'ü' => 'u'];
+        return strnatcasecmp(strtr((string) $a['name'], $k), strtr((string) $b['name'], $k));
     });
 }
 
@@ -74,7 +75,7 @@ admin_header('Plugin-Katalog', 'katalog');
   <div class="plugin-list">
   <?php foreach ($catalog as $slug => $item): ?>
     <div class="card plugin">
-      <div class="plugin-icon"><?= admin_icon('puzzle') ?></div>
+      <?= admin_plugin_icon($item['icon'] ?? '') ?>
       <div class="plugin-body">
         <h3><?= e($item['name']) ?> <small class="muted">v<?= e($item['version']) ?></small></h3>
         <p class="muted"><?= e($item['description']) ?></p>
@@ -96,7 +97,7 @@ admin_header('Plugin-Katalog', 'katalog');
   <div class="plugin-list">
   <?php foreach ($installed as $slug => $item): ?>
     <div class="card plugin<?= $item['active'] ? ' is-active' : '' ?>">
-      <div class="plugin-icon"><?= admin_icon('puzzle') ?></div>
+      <?= admin_plugin_icon($item['icon'] ?? '') ?>
       <div class="plugin-body">
         <h3><?= e($item['name']) ?> <small class="muted">v<?= e($item['version']) ?></small></h3>
         <p class="muted"><?= e($item['description']) ?></p>

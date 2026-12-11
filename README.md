@@ -280,6 +280,8 @@ In beiden Fällen gilt: Das CMS
 3. lässt `config.php`, `data/`, `uploads/`, eigene Themes und Plugins unverändert (eine gelöschte `install.php` bleibt gelöscht),
 4. passt die Datenbank beim nächsten Aufruf automatisch an.
 
+**Sicherheit:** Seit Version 1.2.5 ist jede offizielle Version digital unterschrieben. Ein Update mit „Jetzt aktualisieren“ wird nur installiert, wenn die Unterschrift stimmt (dafür braucht der Server die PHP-Erweiterung `sodium`). Eine ZIP-Datei, die du selbst hochlädst, prüft das CMS nicht. Lade Updates deshalb nur von der offiziellen Projektseite herunter.
+
 **Datenschutz:** Bei der Suche erfährt die Update-Quelle nur die Adresse deines Servers und die installierte Versionsnummer. Daten deiner Besucher oder Inhalte werden nicht übertragen. Die automatische Suche schaltest du unter *Backup & Update → Einstellungen* ab. Dann fragt das CMS nur noch, wenn du auf „Jetzt nach Updates suchen“ klickst.
 
 **Baustein CMS unterstützen:** Unten in der Übersicht steht für Administratoren eine kleine Box mit einem Spendenlink. Mit „Ausblenden“ verschwindet sie für die ganze Website, ein kleiner Link „Unterstützen“ bleibt bei den Angaben zur Version. Der Link kommt mit der Update-Info der offiziellen Quelle, es wird dafür nichts zusätzlich übertragen.
@@ -298,6 +300,7 @@ In beiden Fällen gilt: Das CMS
 Die offiziellen Plugins kommen nicht mit dem CMS-Paket. Du installierst sie unter *Plugin-Katalog* mit einem Klick (danach sind sie ausgeschaltet, bis du sie aktivierst). Sie bekommen eigene Updates, auch zwischen zwei CMS-Versionen. Einmal am Tag (zusammen mit der Suche nach CMS-Updates) fragt das CMS nach, ob es für deine installierten Plugins neuere Versionen gibt. Gibt es welche, steht in der Übersicht ein Hinweis, und unter *Plugins* erscheint beim jeweiligen Plugin der Knopf „Aktualisieren“. Mit „Jetzt suchen“ fragst du sofort nach.
 
 - Ein aktives Plugin bleibt nach dem Update aktiv, seine Einstellungen bleiben erhalten.
+- Beim Update steht dabei, was neu ist. Vorher sichert das CMS die bisherige Version (die letzten 3 pro Plugin in `data/plugin-backups/`). Mit „Zurück zu v…“ unter *Plugins* gehst du zur gesicherten Version zurück.
 - Aktualisiert werden nur Plugins, die schon installiert sind. Eigene Plugins bleiben unberührt, auch wenn sie gleich heißen, denn der Autor muss übereinstimmen.
 - **Sicherheit:** Die Liste der Plugin-Updates ist digital unterschrieben. Das CMS prüft die Unterschrift und die Prüfsumme jeder Datei, bevor es etwas installiert. Dafür braucht der Server die PHP-Erweiterung `sodium`, die bei PHP 8 fast immer dabei ist. Fehlt sie, steht unter *Plugins* ein Hinweis, und Plugins aktualisierst du per ZIP-Datei.
 - Katalog und Plugin-Updates kommen von GitHub ([Release „plugins“](https://github.com/ModPascii/baustein-cms/releases/tag/plugins)). Dabei erfährt GitHub nur die Adresse deines Servers und die CMS-Version. Dort kannst du jedes Plugin auch als ZIP herunterladen und unter *Plugins* hochladen, z. B. wenn dein Server keine Verbindung nach außen aufbauen darf.
@@ -512,7 +515,9 @@ Zum Ausprobieren baut `php tools/build-release.php` die ZIP auch auf dem eigenen
 
 Die offizielle Update-Quelle steht als `CMS_UPDATE_SOURCE` in `core/bootstrap.php`.
 
-**Plugins veröffentlichen:** Die offiziellen Plugins liegen im Ordner `plugins/` dieses Projekts, kommen aber nicht in die CMS-ZIP. Sobald sich auf `main` etwas in `plugins/` ändert, packt GitHub alle Plugins, schreibt die Liste `plugins.json` und unterschreibt sie (`.github/workflows/plugins.yml`, Secret `PLUGIN_SIGNING_KEY`). Alles landet im Release `plugins`. An die Websites verteilt wird ein Plugin nur, wenn in seiner `plugin.php` die Zeile `Version:` höher ist als vorher. Braucht es eine neuere CMS-Version, kommt `Requires CMS: X.Y.Z` dazu.
+**Plugins veröffentlichen:** Die offiziellen Plugins liegen im Ordner `plugins/` dieses Projekts, kommen aber nicht in die CMS-ZIP. Sobald sich auf `main` etwas in `plugins/` ändert, packt GitHub alle Plugins, schreibt die Liste `plugins.json` und unterschreibt sie (`.github/workflows/plugins.yml`, Secret `PLUGIN_SIGNING_KEY`). Alles landet im Release `plugins`. An die Websites verteilt wird ein Plugin nur, wenn in seiner `plugin.php` die Zeile `Version:` höher ist als vorher. Braucht es eine neuere CMS-Version, kommt `Requires CMS: X.Y.Z` dazu. Was neu ist, steht in `CHANGELOG.md` im Plugin-Ordner unter `## X.Y`. Das Bild im Katalog ist `icon.svg` im Plugin-Ordner (höchstens 12 KB).
+
+Auch jede CMS-Version wird beim Veröffentlichen mit demselben Secret unterschrieben (`baustein-cms-X.Y.Z.zip.sig`). Ohne das Secret bricht die Veröffentlichung ab.
 
 ---
 

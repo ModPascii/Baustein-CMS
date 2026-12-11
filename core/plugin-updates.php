@@ -81,6 +81,7 @@ function plugin_updates_parse(string $json, string $sig, string $key): array
             'url' => (string) ($p['url'] ?? ''),
             'sha256' => strtolower((string) ($p['sha256'] ?? '')),
             'notes' => function_exists('mb_substr') ? mb_substr((string) ($p['notes'] ?? ''), 0, 1000) : substr((string) ($p['notes'] ?? ''), 0, 1000),
+            'icon' => plugin_icon_clean((string) ($p['icon'] ?? '')),
         ];
         // Ohne Prüfsumme und HTTPS-Adresse wird nichts installiert
         if ($item['version'] === '' || !preg_match('~^https://~i', $item['url']) || !preg_match('~^[a-f0-9]{64}$~', $item['sha256'])) {
@@ -133,7 +134,8 @@ function plugin_catalog_match(array $installed, array $list, string $cmsVersion)
         $out[$slug] = $item;
     }
     uasort($out, function ($a, $b) {
-        return strnatcasecmp((string) $a['name'], (string) $b['name']);
+        $k = ['Ä' => 'A', 'Ö' => 'O', 'Ü' => 'U', 'ä' => 'a', 'ö' => 'o', 'ü' => 'u'];
+        return strnatcasecmp(strtr((string) $a['name'], $k), strtr((string) $b['name'], $k));
     });
     return $out;
 }
@@ -224,6 +226,8 @@ function plugin_update_install(string $slug): string
         if (!plugin_dir_is_newer($dir, CMS_ROOT . '/plugins/' . $slug)) {
             throw new RuntimeException('Das heruntergeladene Paket passt nicht zum installierten Plugin.');
         }
+        // Vorher die installierte Version sichern, damit man zurück kann
+        plugin_backup($slug);
         replace_dir($dir, CMS_ROOT . '/plugins/' . $slug);
     });
     return $item['version'];
@@ -284,4 +288,108 @@ function plugin_download(array $item, callable $use): void
     if (function_exists('opcache_reset')) {
         @opcache_reset();
     }
+}
+
+/* ---------------------------------------------------------------------------
+ * Sicherungen vor Plugin-Updates (data/plugin-backups, von außen gesperrt wie ganz data/)
+ * ------------------------------------------------------------------------- */
+
+function plugin_backup_dir(): string
+{
+    return CMS_ROOT . '/data/plugin-backups';
+}
+
+/** Installierte Version eines Plugins als ZIP sichern. Pro Plugin bleiben die letzten 3 Sicherungen. */
+function plugin_backup(string $slug): void
+{
+    $src = CMS_ROOT . '/plugins/' . $slug;
+    if (!preg_match('/^[a-z0-9_\-]+$/', $slug) || !is_dir($src) || !class_exists('ZipArchive')) {
+        return;
+    }
+    $dir = plugin_backup_dir();
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+        return;
+    }
+    $version = preg_replace('/[^a-z0-9.\-]+/i', '', plugin_header($src . '/plugin.php')['version']) ?: '0';
+    $zip = new ZipArchive();
+    if ($zip->open($dir . '/' . $slug . '--' . $version . '--' . date('Y-m-d-His') . '.zip', ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+        return;
+    }
+    zip_add_dir($zip, $src, $slug . '/');
+    $zip->close();
+    foreach (array_slice(plugin_backups($slug), 3) as $old) {
+        @unlink($old['file']);
+    }
+}
+
+/**
+ * Sicherungen eines Plugins, neueste zuerst.
+ *
+ * @return list<array{file:string,version:string,time:int}>
+ */
+function plugin_backups(string $slug): array
+{
+    if (!preg_match('/^[a-z0-9_\-]+$/', $slug)) {
+        return [];
+    }
+    $out = [];
+    foreach (glob(plugin_backup_dir() . '/' . $slug . '--*.zip') ?: [] as $f) {
+        if (preg_match('/^' . preg_quote($slug, '/') . '--([a-z0-9.\-]+)--(\d{4}-\d{2}-\d{2}-\d{6})\.zip$/i', basename($f), $m)) {
+            $t = DateTime::createFromFormat('Y-m-d-His', $m[2]);
+            $out[] = ['file' => $f, 'version' => $m[1], 'time' => $t ? $t->getTimestamp() : (int) filemtime($f)];
+        }
+    }
+    usort($out, function ($a, $b) {
+        return $b['time'] <=> $a['time'];
+    });
+    return $out;
+}
+
+/** Plugin auf die zuletzt gesicherte Version zurücksetzen. Gibt diese Version zurück. */
+function plugin_rollback(string $slug): string
+{
+    require_once __DIR__ . '/system.php';
+    if (!file_mods_allowed()) {
+        throw new RuntimeException('Änderungen über die Verwaltung sind in config.php abgeschaltet.');
+    }
+    $target = CMS_ROOT . '/plugins/' . $slug;
+    $backups = plugin_backups($slug);
+    if (!$backups || !is_dir($target)) {
+        throw new RuntimeException('Für dieses Plugin gibt es keine Sicherung.');
+    }
+    $b = $backups[0];
+    [$dir] = zip_extract_safe($b['file'], 'plugin');
+    try {
+        if (!is_file($dir . '/plugin.php')) {
+            throw new RuntimeException('Die Sicherung ist beschädigt.');
+        }
+        replace_dir($dir, $target);
+    } finally {
+        rrmdir($dir);
+    }
+    @unlink($b['file']);
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+    return $b['version'];
+}
+
+/* ---------------------------------------------------------------------------
+ * Vorschaubilder
+ * ------------------------------------------------------------------------- */
+
+/** Nur kleine SVG-Bilder als data:-Adresse zulassen (in <img> kann SVG keinen Code ausführen) */
+function plugin_icon_clean(string $icon): string
+{
+    return (strlen($icon) <= 16000 && preg_match('~^data:image/svg\+xml;base64,[A-Za-z0-9+/]+=*$~', $icon)) ? $icon : '';
+}
+
+/** Vorschaubild eines installierten Plugins (plugins/<ordner>/icon.svg) als data:-Adresse */
+function plugin_local_icon(string $slug): string
+{
+    $f = CMS_ROOT . '/plugins/' . $slug . '/icon.svg';
+    if (!preg_match('/^[a-z0-9_\-]+$/i', $slug) || !is_file($f) || filesize($f) > 12000) {
+        return '';
+    }
+    return plugin_icon_clean('data:image/svg+xml;base64,' . base64_encode((string) file_get_contents($f)));
 }

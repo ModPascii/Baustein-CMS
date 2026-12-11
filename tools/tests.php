@@ -267,6 +267,57 @@ check('eigenes Plugin mit gleichem Ordnernamen wird nicht ersetzt', plugin_updat
 check('Katalog zeigt nur nicht installierte, passende Plugins', array_keys(plugin_catalog_match(['karte' => $inst['karte']], $parsed, '1.2.4')) === [] && array_keys(plugin_catalog_match([], $parsed, '9.0')) === ['karte', 'termine']);
 check('Katalog ohne Plugins mit zu neuer CMS-Anforderung', array_keys(plugin_catalog_match([], $parsed, '1.2.4')) === ['karte']);
 check('Beschreibung wird gelesen', array_key_exists('description', $parsed['karte']));
+/* Unterschriebene CMS-Updates -------------------------------------------------------- */
+$rel = update_parse(['tag_name' => 'v1.2.6', 'body' => '', 'html_url' => 'https://github.com/x/y', 'assets' => [
+    ['name' => 'baustein-cms-1.2.6.zip', 'browser_download_url' => 'https://github.com/x/y/baustein-cms-1.2.6.zip', 'digest' => 'sha256:' . str_repeat('a', 64)],
+    ['name' => 'baustein-cms-1.2.6.zip.sig', 'browser_download_url' => 'https://github.com/x/y/baustein-cms-1.2.6.zip.sig'],
+]]);
+check('Unterschrift im Release wird gefunden', $rel['sig'] === 'https://github.com/x/y/baustein-cms-1.2.6.zip.sig');
+$rel = update_parse(['tag_name' => 'v1.2.4', 'assets' => [['name' => 'baustein-cms-1.2.4.zip', 'browser_download_url' => 'https://github.com/x/y/a.zip']]]);
+check('altes Release ohne Unterschrift', $rel['sig'] === '');
+$zf = tempnam(sys_get_temp_dir(), 'bsz');
+file_put_contents($zf, 'Inhalt der ZIP');
+$zsig = base64_encode(sodium_crypto_sign_detached('Inhalt der ZIP', sodium_crypto_sign_secretkey($kp)));
+check('passende Unterschrift wird angenommen', !$threw(function () use ($zf, $zsig, $pub) {
+    update_verify_signature($zf, $zsig, $pub);
+}));
+file_put_contents($zf, 'Inhalt der ZIP, verändert');
+check('veränderte ZIP wird abgelehnt', $threw(function () use ($zf, $zsig, $pub) {
+    update_verify_signature($zf, $zsig, $pub);
+}));
+check('fehlende Unterschrift wird abgelehnt', $threw(function () use ($zf, $pub) {
+    update_verify_signature($zf, '', $pub);
+}));
+@unlink($zf);
+
+/* Vorschaubilder ---------------------------------------------------------------------- */
+check('SVG-Bild als data:-Adresse', plugin_icon_clean('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=') !== '');
+check('anderes Bildformat wird verworfen', plugin_icon_clean('data:text/html;base64,PHNjcmlwdD4=') === '' && plugin_icon_clean('https://x/y.svg') === '');
+check('Anführungszeichen im Bild werden verworfen', plugin_icon_clean('data:image/svg+xml;base64,AAA" onerror="x') === '');
+foreach (glob($root . '/plugins/*/icon.svg') ?: [] as $ic) {
+    check('Bild ' . basename(dirname($ic)) . ' ist ein kleines SVG', filesize($ic) <= 12000 && strpos((string) file_get_contents($ic), '<svg') !== false);
+}
+
+/* Sicherung und Zurücksetzen eines Plugins ------------------------------------------- */
+if (class_exists('ZipArchive')) {
+    require_once $root . '/core/system.php';
+    @mkdir(CMS_ROOT . '/plugins/test-plugin', 0755, true);
+    @mkdir(CMS_ROOT . '/data', 0755, true);
+    file_put_contents(CMS_ROOT . '/plugins/test-plugin/plugin.php', "<?php\n/**\n * Plugin Name: Test\n * Version: 1.0\n * Author: Baustein CMS\n */\n");
+    plugin_backup('test-plugin');
+    $bk = plugin_backups('test-plugin');
+    check('Sicherung vor dem Update', count($bk) === 1 && $bk[0]['version'] === '1.0');
+    file_put_contents(CMS_ROOT . '/plugins/test-plugin/plugin.php', "<?php\n/**\n * Plugin Name: Test\n * Version: 1.1\n * Author: Baustein CMS\n */\n");
+    check('Zurücksetzen auf die gesicherte Version', plugin_rollback('test-plugin') === '1.0'
+        && plugin_header(CMS_ROOT . '/plugins/test-plugin/plugin.php')['version'] === '1.0' && plugin_backups('test-plugin') === []);
+    for ($i = 1; $i <= 5; $i++) {
+        file_put_contents(plugin_backup_dir() . '/test-plugin--0.' . $i . '--2026-01-0' . $i . '-120000.zip', 'x');
+    }
+    plugin_backup('test-plugin');
+    check('höchstens 3 Sicherungen pro Plugin, die neueste bleibt', count(plugin_backups('test-plugin')) === 3 && plugin_backups('test-plugin')[0]['version'] === '1.0');
+    rrmdir(CMS_ROOT);
+}
+
 check('Bootstrap enthält einen gültigen öffentlichen Schlüssel', preg_match("/define\\('CMS_PLUGIN_KEY',\\s*'([^']+)'\\)/", (string) file_get_contents($root . '/core/bootstrap.php'), $km) === 1 && strlen((string) base64_decode($km[1], true)) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES);
 
 echo "$ok Tests bestanden, $fail fehlgeschlagen\n";

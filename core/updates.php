@@ -64,6 +64,13 @@ function update_parse(array $data): array
         $version = ltrim(trim((string) $data['tag_name']), 'vV');
         $url = '';
         $digest = '';
+        $sigs = [];
+        foreach ((array) ($data['assets'] ?? []) as $a) {
+            if (is_array($a) && preg_match('~\.zip\.sig$~i', (string) ($a['name'] ?? '')) && preg_match('~^https://~i', (string) ($a['browser_download_url'] ?? ''))) {
+                $sigs[strtolower(substr((string) $a['name'], 0, -4))] = (string) $a['browser_download_url'];
+            }
+        }
+        $zipName = '';
         foreach ((array) ($data['assets'] ?? []) as $a) {
             if (!is_array($a)) {
                 continue;
@@ -76,6 +83,7 @@ function update_parse(array $data): array
             // Eine ZIP, deren Name mit „baustein“ beginnt, hat Vorrang vor anderen Anhängen
             if ($url === '' || preg_match('~^baustein~i', $name)) {
                 $url = $dl;
+                $zipName = strtolower($name);
                 $digest = (string) ($a['digest'] ?? '');
                 if (preg_match('~^baustein~i', $name)) {
                     break;
@@ -86,6 +94,8 @@ function update_parse(array $data): array
         $page = (string) ($data['html_url'] ?? '');
         $donate = preg_match('~<!--\s*spenden:\s*(\S+?)\s*-->~i', $notes, $dm) ? $dm[1] : '';
         $sha = preg_match('~^sha256:([a-f0-9]{64})$~i', $digest, $m) ? strtolower($m[1]) : '';
+        // Digitale Unterschrift der ZIP (baustein-cms-X.Y.Z.zip.sig), seit 1.2.5
+        $sigUrl = $sigs[$zipName] ?? '';
     } else {
         $version = trim((string) ($data['version'] ?? ''));
         $url = (string) ($data['url'] ?? '');
@@ -93,6 +103,7 @@ function update_parse(array $data): array
         $page = (string) ($data['page'] ?? '');
         $donate = is_string($data['donate'] ?? null) ? trim($data['donate']) : '';
         $sha = preg_match('~^[a-f0-9]{64}$~i', (string) ($data['sha256'] ?? '')) ? strtolower((string) $data['sha256']) : '';
+        $sigUrl = (string) ($data['sig'] ?? '');
     }
     if (!preg_match('~^\d+(\.\d+){1,3}([.\-+]?[a-z0-9]+)*$~i', $version)) {
         throw new RuntimeException('Die Update-Quelle liefert keine gültige Versionsnummer.');
@@ -104,7 +115,39 @@ function update_parse(array $data): array
         'notes' => function_exists('mb_substr') ? mb_substr($notes, 0, 4000) : substr($notes, 0, 4000),
         'page' => preg_match('~^https://~i', $page) ? $page : '',
         'donate' => donate_clean($donate),
+        'sig' => preg_match('~^https://~i', $sigUrl) ? $sigUrl : '',
     ];
+}
+
+/**
+ * Digitale Unterschrift eines heruntergeladenen CMS-Updates prüfen.
+ * Gilt nur für die offizielle Update-Quelle: Dort wird jede Version mit dem geheimen Schlüssel des Projekts
+ * unterschrieben (.github/workflows/veroeffentlichen.yml) und hier mit CMS_PLUGIN_KEY geprüft.
+ * So kann auch jemand, der das GitHub-Projekt übernimmt, kein falsches Update an die Websites verteilen.
+ * $sig ist der Inhalt der .sig-Datei (Base64). Wirft eine Ausnahme, wenn die Unterschrift fehlt oder nicht passt.
+ */
+function update_verify_signature(string $zipFile, string $sig, string $key): void
+{
+    if (!function_exists('sodium_crypto_sign_verify_detached')) {
+        throw new RuntimeException('Die PHP-Erweiterung „sodium“ fehlt.');
+    }
+    $sigBin = base64_decode(trim($sig), true);
+    $keyBin = base64_decode(trim($key), true);
+    if ($sigBin === false || $keyBin === false || strlen($sigBin) !== SODIUM_CRYPTO_SIGN_BYTES || strlen($keyBin) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
+        throw new RuntimeException('Das Update ist nicht richtig unterschrieben. Aus Sicherheitsgründen wurde es nicht installiert.');
+    }
+    $data = (string) file_get_contents($zipFile);
+    if (!sodium_crypto_sign_verify_detached($sigBin, $data, $keyBin)) {
+        throw new RuntimeException('Die Unterschrift des Updates stimmt nicht. Aus Sicherheitsgründen wurde es nicht installiert.');
+    }
+}
+
+/** Muss das Update unterschrieben sein? Nur bei der offiziellen Quelle und wenn der Server Unterschriften prüfen kann. */
+function update_signature_required(): bool
+{
+    return update_source_is_default()
+        && defined('CMS_PLUGIN_KEY') && CMS_PLUGIN_KEY !== ''
+        && function_exists('sodium_crypto_sign_verify_detached');
 }
 
 /** Spendenlink aus der Update-Info prüfen: eine https-Adresse, „aus“ oder '' (nichts angegeben) */
