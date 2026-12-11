@@ -41,15 +41,6 @@ if (is_post()) {
         }
         redirect(admin_url('plugins'));
     }
-    if ($action === 'catalog_install') {
-        try {
-            $name = plugin_catalog_install($slug);
-            flash('success', 'Plugin „' . $name . '“ wurde installiert. Aktiviere es jetzt, um es zu nutzen.');
-        } catch (Throwable $e) {
-            flash('error', 'Installation fehlgeschlagen: ' . $e->getMessage());
-        }
-        redirect(admin_url('plugins'));
-    }
     if ($action === 'plugin_update' && isset($plugins[$slug])) {
         try {
             $v = plugin_update_install($slug);
@@ -93,7 +84,6 @@ plugin_updates_auto_check();
 $pluginUpdates = plugin_updates_available();
 $pluginUpdateWhy = plugin_updates_unavailable();
 $pluginUpdateCache = plugin_updates_cached();
-$catalog = plugin_catalog();
 
 $errors = json_decode((string) setting('plugin_errors', '[]'), true) ?: [];
 if ($errors) {
@@ -105,7 +95,7 @@ admin_header('Plugins', 'plugins');
 <?php if ($errors): ?>
   <div class="notice notice-error">Folgende Plugins wurden wegen eines Fehlers automatisch deaktiviert: <?= e(implode(', ', $errors)) ?></div>
 <?php endif; ?>
-<p class="muted">Plugins erweitern deine Website um neue Funktionen und Blöcke.<?= $canInstall ? ' Offizielle Plugins installierst du unten unter „Plugins entdecken“. Andere Plugins lädst du hier als ZIP-Datei hoch – oder per FTP in den Ordner <code>plugins/</code>.' : ' Neue Plugins lädst du per FTP in den Ordner <code>plugins/</code> hoch.' ?></p>
+<p class="muted">Plugins erweitern deine Website um neue Funktionen und Blöcke.<?= $canInstall ? ' Offizielle Plugins installierst du im <a href="' . e(admin_url('katalog')) . '">Plugin-Katalog</a>. Andere Plugins lädst du hier als ZIP-Datei hoch – oder per FTP in den Ordner <code>plugins/</code>.' : ' Neue Plugins lädst du per FTP in den Ordner <code>plugins/</code> hoch.' ?></p>
 <?php if ($canInstall): ?>
   <details class="card upload-card">
     <summary class="btn btn-secondary btn-sm">+ Plugin hochladen (ZIP)</summary>
@@ -136,7 +126,7 @@ admin_header('Plugins', 'plugins');
 </form>
 
 <?php if (!$plugins): ?>
-  <div class="card empty"><h2>Noch keine Plugins installiert</h2><p class="muted">Unten unter „Plugins entdecken“ findest du die offiziellen Plugins von Baustein CMS.</p></div>
+  <div class="card empty"><h2>Noch keine Plugins installiert</h2><p class="muted">Im Plugin-Katalog findest du die offiziellen Plugins von Baustein CMS.</p><p><a class="btn btn-primary" href="<?= e(admin_url('katalog')) ?>">Zum Plugin-Katalog</a></p></div>
 <?php else: ?>
   <div class="plugin-list">
   <?php foreach ($plugins as $slug => $pl):
@@ -168,33 +158,5 @@ admin_header('Plugins', 'plugins');
   </div>
 <?php endif; ?>
 
-<h2 class="plugin-catalog-title" id="katalog">Plugins entdecken</h2>
-<?php if ($pluginUpdateWhy !== ''): ?>
-  <div class="card"><p class="muted"><?= e($pluginUpdateWhy) ?> Die offiziellen Plugins findest du auch als ZIP-Dateien auf <a href="https://github.com/ModPascii/baustein-cms/releases/tag/plugins" target="_blank" rel="noopener">GitHub</a>. Lade sie dort herunter und oben mit „Plugin hochladen“ wieder hoch.</p></div>
-<?php elseif (!is_array($pluginUpdateCache['list'] ?? null)): ?>
-  <div class="card"><p class="muted">Der Katalog wurde noch nicht geladen. Klicke oben auf „Jetzt suchen“.</p></div>
-<?php elseif (!$catalog): ?>
-  <div class="card"><p class="muted">Du hast schon alle offiziellen Plugins installiert.</p></div>
-<?php else: ?>
-  <div class="plugin-list">
-  <?php foreach ($catalog as $slug => $item): ?>
-    <div class="card plugin">
-      <div class="plugin-icon"><?= admin_icon('puzzle') ?></div>
-      <div class="plugin-body">
-        <h3><?= e($item['name']) ?> <small class="muted">v<?= e($item['version']) ?></small></h3>
-        <p class="muted"><?= e($item['description']) ?></p>
-        <p class="small muted">von <?= e($item['author']) ?></p>
-      </div>
-      <?php if ($canInstall): ?>
-        <form method="post" class="plugin-action">
-          <?= csrf_field() ?>
-          <input type="hidden" name="plugin" value="<?= e($slug) ?>">
-          <button class="btn btn-primary btn-sm" name="action" value="catalog_install">Installieren</button>
-        </form>
-      <?php endif; ?>
-    </div>
-  <?php endforeach; ?>
-  </div>
-<?php endif; ?>
 <?php
 admin_footer();

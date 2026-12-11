@@ -60,7 +60,7 @@ Ohne `zip` funktionieren Backups und ZIP-Uploads nicht. Ohne `gd` werden Bilder 
    - **SQLite**, wenn du nichts weiter einrichten willst (empfohlen für kleine und mittlere Websites), oder
    - **MySQL/MariaDB**, wenn dein Hoster eine Datenbank bereitstellt. Die Zugangsdaten findest du im Kundenbereich deines Hosters.
 4. **Fertig:** Die Verwaltung erreichst du unter `https://deine-domain.de/admin/`.
-5. **Plugins (optional):** Das Paket enthält keine Plugins. Unter **Plugins → Plugins entdecken** installierst du die, die du brauchst, mit einem Klick.
+5. **Plugins (optional):** Das Paket enthält keine Plugins. Unter **Plugin-Katalog** installierst du die, die du brauchst, mit einem Klick.
 5. Lösche danach zur Sicherheit die Datei `install.php` vom Server. Solange `config.php` existiert, ist sie zwar ohnehin gesperrt. Spätere Updates spielen sie nicht wieder auf.
 
 Falls das Installationsprogramm meldet, dass ein Ordner nicht beschreibbar ist: Setze im FTP-Programm die Rechte für den Hauptordner sowie für `uploads/` und `data/` auf `755`. Wenn das nicht reicht, versuche `775`.
@@ -99,7 +99,8 @@ Ohne diese Regeln läuft das CMS trotzdem. Die Adressen sehen dann aber so aus: 
 | **Statistik** | Seitenaufrufe, Besucher, beliebte Seiten und Herkunft |
 | **Menüs** | Links für Kopf- und Fußzeile anlegen und sortieren |
 | **Design** | Theme wählen oder als ZIP hochladen, Farben, Schriften, Logo, Social Media und eigenes CSS |
-| **Plugins** | Offizielle Plugins aus dem Katalog installieren und aktualisieren, eigene als ZIP hochladen, aktivieren und deaktivieren |
+| **Plugins** | Installierte Plugins aktivieren, deaktivieren und aktualisieren, eigene als ZIP hochladen |
+| **Plugin-Katalog** | Offizielle Plugins mit einem Klick installieren |
 | **Benutzer** | Weitere Personen einladen (Administrator oder Redakteur) |
 | **Einstellungen** | *Allgemein* (Startseite, Blog, Cache, Statistik), *E-Mail* und *Weiterleitungen* (mit Liste „Seite nicht gefunden“) |
 | **Backup & Update** | Backups erstellen und herunterladen, automatische Backups, Updates einspielen, Server-Infos |
@@ -294,7 +295,7 @@ In beiden Fällen gilt: Das CMS
 
 ### Plugin-Updates
 
-Die offiziellen Plugins kommen nicht mit dem CMS-Paket. Du installierst sie unter *Plugins → Plugins entdecken* mit einem Klick (danach sind sie ausgeschaltet, bis du sie aktivierst). Sie bekommen eigene Updates, auch zwischen zwei CMS-Versionen. Einmal am Tag (zusammen mit der Suche nach CMS-Updates) fragt das CMS nach, ob es für deine installierten Plugins neuere Versionen gibt. Gibt es welche, steht in der Übersicht ein Hinweis, und unter *Plugins* erscheint beim jeweiligen Plugin der Knopf „Aktualisieren“. Mit „Jetzt suchen“ fragst du sofort nach.
+Die offiziellen Plugins kommen nicht mit dem CMS-Paket. Du installierst sie unter *Plugin-Katalog* mit einem Klick (danach sind sie ausgeschaltet, bis du sie aktivierst). Sie bekommen eigene Updates, auch zwischen zwei CMS-Versionen. Einmal am Tag (zusammen mit der Suche nach CMS-Updates) fragt das CMS nach, ob es für deine installierten Plugins neuere Versionen gibt. Gibt es welche, steht in der Übersicht ein Hinweis, und unter *Plugins* erscheint beim jeweiligen Plugin der Knopf „Aktualisieren“. Mit „Jetzt suchen“ fragst du sofort nach.
 
 - Ein aktives Plugin bleibt nach dem Update aktiv, seine Einstellungen bleiben erhalten.
 - Aktualisiert werden nur Plugins, die schon installiert sind. Eigene Plugins bleiben unberührt, auch wenn sie gleich heißen, denn der Autor muss übereinstimmen.
@@ -396,7 +397,7 @@ Ein Theme ist ein Ordner unter `themes/` mit mindestens einer `theme.json`:
 
 ## Offizielle Plugins
 
-Diese Plugins installierst du unter **Plugins → Plugins entdecken** mit einem Klick und aktivierst sie dann. Ihre Blöcke findest du anschließend im Editor unter **Erweiterungen**.
+Diese Plugins installierst du unter **Plugin-Katalog** mit einem Klick und aktivierst sie dann. Ihre Blöcke findest du anschließend im Editor unter **Erweiterungen**.
 
 | Plugin | Was es macht |
 |---|---|
