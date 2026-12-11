@@ -1,5 +1,11 @@
 # Änderungen
 
+## Nächste Version
+
+**Neue Plugins im Katalog**
+- Unter *Plugins → Plugins entdecken* gibt es vier neue Plugins: **Speisekarte**, **Online-Terminbuchung**, **Newsletter** und **Forum**.
+- **Geschützter Bereich 1.1:** Eine geschützte Seite sperrt keine fremden Adressen mehr, die zufällig gleich enden (z. B. `/forum/mitglieder`).
+
 ## 1.2.4
 
 **Plugins zum Installieren mit einem Klick**
