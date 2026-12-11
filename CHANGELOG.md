@@ -1,6 +1,6 @@
 # Änderungen
 
-## Nächste Version
+## 1.2.4
 
 **Plugins zum Installieren mit einem Klick**
 - Unter *Plugins* gibt es jetzt den Bereich „Plugins entdecken“. Dort installierst du die offiziellen Plugins (z. B. Formulare, Karte, Termine) mit einem Klick.
