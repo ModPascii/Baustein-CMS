@@ -72,7 +72,7 @@ if (is_post()) {
 }
 
 $views = ['dashboard', 'content', 'edit', 'media', 'menus', 'design', 'plugins', 'users', 'settings', 'profile', 'preview', 'plugin',
-    'revisions', 'terms', 'messages', 'stats', 'system', 'sections'];
+    'revisions', 'terms', 'messages', 'stats', 'system', 'sections', 'katalog'];
 if (!in_array($p, $views, true)) {
     $p = 'dashboard';
 }

@@ -24,6 +24,7 @@ function admin_icon(string $name): string
         'settings' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
         'external' => '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
         'logout' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+        'store' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
         'puzzle' => '<path d="M19.4 11H18V7a2 2 0 0 0-2-2h-4V3.6a2.6 2.6 0 0 0-5.2 0V5H3v5h1.4a2.6 2.6 0 0 1 0 5.2H3V21h5.2v-1.4a2.6 2.6 0 0 1 5.2 0V21H18v-4h1.4a2.6 2.6 0 0 0 0-5.2z"/>',
         'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
         'section' => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
@@ -91,6 +92,7 @@ function admin_nav(): array
 {
     $unread = user_can('read_messages') ? unread_messages() : 0;
     $upd = user_can('manage_system') ? update_available() : null;
+    $plugUpd = user_can('manage_plugins') ? count(plugin_updates_available()) : 0;
     $nav = [
         ['key' => 'dashboard', 'label' => 'Dashboard', 'url' => admin_url(), 'icon' => 'dashboard', 'cap' => ''],
         ['key' => 'stats', 'label' => 'Statistik', 'url' => admin_url('stats'), 'icon' => 'stats', 'cap' => 'view_stats'],
@@ -101,7 +103,9 @@ function admin_nav(): array
         ['key' => 'messages', 'label' => 'Nachrichten', 'url' => admin_url('messages'), 'icon' => 'mail', 'cap' => 'read_messages', 'group' => 'Inhalte', 'badge' => $unread],
         ['key' => 'menus', 'label' => 'Menüs', 'url' => admin_url('menus'), 'icon' => 'menu', 'cap' => 'manage_menus', 'group' => 'Auftritt'],
         ['key' => 'design', 'label' => 'Design', 'url' => admin_url('design'), 'icon' => 'design', 'cap' => 'manage_design', 'group' => 'Auftritt'],
-        ['key' => 'plugins', 'label' => 'Plugins', 'url' => admin_url('plugins'), 'icon' => 'plugin', 'cap' => 'manage_plugins', 'group' => 'Auftritt'],
+        ['key' => 'plugins', 'label' => 'Plugins', 'url' => admin_url('plugins'), 'icon' => 'plugin', 'cap' => 'manage_plugins', 'group' => 'Auftritt',
+            'badge' => $plugUpd, 'badge_title' => $plugUpd ? ($plugUpd === 1 ? '1 Plugin-Update verfügbar' : $plugUpd . ' Plugin-Updates verfügbar') : ''],
+        ['key' => 'katalog', 'label' => 'Plugin-Katalog', 'url' => admin_url('katalog'), 'icon' => 'store', 'cap' => 'manage_plugins', 'group' => 'Auftritt'],
         ['key' => 'users', 'label' => 'Benutzer', 'url' => admin_url('users'), 'icon' => 'users', 'cap' => 'manage_users', 'group' => 'Verwaltung'],
         ['key' => 'settings', 'label' => 'Einstellungen', 'url' => admin_url('settings'), 'icon' => 'settings', 'cap' => 'manage_settings', 'group' => 'Verwaltung'],
         ['key' => 'system', 'label' => 'Backup & Update', 'url' => admin_url('system'), 'icon' => 'system', 'cap' => 'manage_system', 'group' => 'Verwaltung',

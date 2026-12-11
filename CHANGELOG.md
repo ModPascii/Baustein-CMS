@@ -3,7 +3,9 @@
 ## Nächste Version
 
 **Neue Plugins im Katalog**
-- Unter *Plugins → Plugins entdecken* gibt es vier neue Plugins: **Speisekarte**, **Online-Terminbuchung**, **Newsletter** und **Forum**.
+- Der Katalog hat jetzt einen eigenen Menüpunkt **Plugin-Katalog** links in der Verwaltung. Dort siehst du auch, welche offiziellen Plugins du schon installiert hast.
+- Beim Menüpunkt *Plugins* zeigt eine Zahl, wie viele Plugin-Updates bereitstehen.
+- Im Katalog gibt es vier neue Plugins: **Speisekarte**, **Online-Terminbuchung**, **Newsletter** und **Forum**.
 - **Geschützter Bereich 1.1:** Eine geschützte Seite sperrt keine fremden Adressen mehr, die zufällig gleich enden (z. B. `/forum/mitglieder`).
 
 ## 1.2.4
