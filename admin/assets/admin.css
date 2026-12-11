@@ -10,6 +10,8 @@
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --primary-soft: #eaf1fe;
+  --heart: #e11d48;
+  --heart-soft: #fff1f3;
   --danger: #d92d20;
   --danger-soft: #fef1f0;
   --success: #15803d;
@@ -204,6 +206,17 @@ input[type=color] { width: 46px; height: 38px; padding: 3px; border: 1px solid v
 .steps li { padding: 4px 0; }
 .sysinfo { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); padding-top: 14px; }
 .sysinfo span { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 12px; color: var(--muted); }
+.sysinfo-donate { display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; padding: 2px 8px; font-size: 12px; color: var(--heart); background: var(--heart-soft); text-decoration: none; }
+.sysinfo-donate svg { width: 13px; height: 13px; }
+.sysinfo-donate:hover { text-decoration: underline; }
+/* Box „Baustein CMS unterstützen“ */
+.donate-card { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
+.donate-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--heart-soft); color: var(--heart); }
+.donate-text { flex: 1 1 280px; }
+.donate-text .card-title { margin-bottom: 4px; }
+.donate-text p { margin: 0; }
+.donate-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.donate-actions form { margin: 0; }
 
 /* Login ----------------------------------------------------------------- */
 .login-page { display: grid; grid-template-rows: 1fr auto; place-items: center; min-height: 100vh; padding: 20px; background: radial-gradient(circle at 20% 0%, #e6edff 0, transparent 45%), var(--bg); }
@@ -757,6 +770,8 @@ html.dark {
   --primary: #7aa7ff;
   --primary-hover: #9bbcff;
   --primary-soft: rgba(96, 145, 255, .14);
+  --heart: #fb7185;
+  --heart-soft: rgba(251, 113, 133, .13);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, .12);
   --success: #4ade80;

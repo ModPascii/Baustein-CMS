@@ -14,6 +14,13 @@ const CMS_AUTHOR_URL = 'https://github.com/ModPascii';
 const CMS_HOMEPAGE = 'https://github.com/ModPascii/baustein-cms';
 const CMS_CREDIT_SINCE = 2026;
 
+/*
+ * Spendenlink für die Box „Baustein CMS unterstützen“ im Dashboard.
+ * PLATZHALTER: Solange hier '' steht und die Update-Info keinen Link mitliefert, bleibt die Box unsichtbar.
+ * Der Link lässt sich auch ohne neue Version ändern, siehe donate_url() in core/updates.php.
+ */
+const CMS_DONATE_URL = '';
+
 /** Jahr für das Copyright: „2026“, ab dem nächsten Jahr ein Zeitraum wie „2026–2027“ */
 function cms_credit_years(?int $year = null): string
 {

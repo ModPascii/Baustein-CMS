@@ -6,7 +6,12 @@
  * Unter „Backup & Update“ lässt sich eine andere Quelle eintragen:
  *   - eine Projektseite auf GitHub oder Codeberg, z. B. https://github.com/name/projekt
  *     (dann wird die neueste Veröffentlichung samt angehängter ZIP-Datei verwendet)
- *   - oder eine eigene JSON-Adresse: {"version": "1.2.0", "url": "https://…zip", "notes": "…", "sha256": "…"}
+ *   - oder eine eigene JSON-Adresse: {"version": "1.2.0", "url": "https://…zip", "notes": "…", "sha256": "…", "donate": "https://…"}
+ *
+ * Spendenlink: Die Update-Info kann einen Link für die Box „Baustein CMS unterstützen“ mitliefern.
+ * Bei GitHub/Codeberg steht er als unsichtbarer Kommentar im Text der Veröffentlichung:
+ *   <!-- spenden: https://… -->      (oder <!-- spenden: aus --> zum Ausblenden)
+ * So lässt er sich ändern, ohne eine neue Version zu veröffentlichen.
  *
  * Die Prüfung läuft nur im Verwaltungsbereich, höchstens einmal am Tag, und überträgt
  * außer der installierten Versionsnummer (im User-Agent) keine Daten.
@@ -79,12 +84,14 @@ function update_parse(array $data): array
         }
         $notes = (string) ($data['body'] ?? '');
         $page = (string) ($data['html_url'] ?? '');
+        $donate = preg_match('~<!--\s*spenden:\s*(\S+?)\s*-->~i', $notes, $dm) ? $dm[1] : '';
         $sha = preg_match('~^sha256:([a-f0-9]{64})$~i', $digest, $m) ? strtolower($m[1]) : '';
     } else {
         $version = trim((string) ($data['version'] ?? ''));
         $url = (string) ($data['url'] ?? '');
         $notes = (string) ($data['notes'] ?? '');
         $page = (string) ($data['page'] ?? '');
+        $donate = is_string($data['donate'] ?? null) ? trim($data['donate']) : '';
         $sha = preg_match('~^[a-f0-9]{64}$~i', (string) ($data['sha256'] ?? '')) ? strtolower((string) $data['sha256']) : '';
     }
     if (!preg_match('~^\d+(\.\d+){1,3}([.\-+]?[a-z0-9]+)*$~i', $version)) {
@@ -96,7 +103,38 @@ function update_parse(array $data): array
         'sha256' => $sha,
         'notes' => function_exists('mb_substr') ? mb_substr($notes, 0, 4000) : substr($notes, 0, 4000),
         'page' => preg_match('~^https://~i', $page) ? $page : '',
+        'donate' => donate_clean($donate),
     ];
+}
+
+/** Spendenlink aus der Update-Info prüfen: eine https-Adresse, „aus“ oder '' (nichts angegeben) */
+function donate_clean(string $url): string
+{
+    $url = trim($url);
+    if (strcasecmp($url, 'aus') === 0) {
+        return 'aus';
+    }
+    return (preg_match('~^https://[^\s"\'<>]+$~i', $url) && strlen($url) <= 500) ? $url : '';
+}
+
+/**
+ * Spendenlink für die Box im Dashboard ('' = Box nicht zeigen).
+ * Liefert die voreingestellte Update-Quelle einen Link, gilt dieser. Sonst der feste Link aus core/credit.php.
+ * Eine selbst eingetragene Update-Quelle kann den Link nicht ändern.
+ */
+function donate_url(): string
+{
+    if (update_source_is_default()) {
+        $c = update_cached();
+        $d = (string) ($c['donate'] ?? '');
+        if ($d === 'aus') {
+            return '';
+        }
+        if ($d !== '') {
+            return $d;
+        }
+    }
+    return defined('CMS_DONATE_URL') ? (string) CMS_DONATE_URL : '';
 }
 
 function update_is_newer(array $info): bool

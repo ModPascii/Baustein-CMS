@@ -39,6 +39,10 @@ if (user_can('manage_plugins')) {
     $pluginUpdates = plugin_updates_available();
 }
 
+// Box „Baustein CMS unterstützen“ (nur Administratoren, lässt sich ausblenden)
+$donate = user_can('manage_system') ? donate_url() : '';
+$donateBox = $donate !== '' && setting('donate_hidden', '0') !== '1';
+
 admin_header('Dashboard', 'dashboard');
 ?>
 <div class="welcome card">
@@ -139,8 +143,23 @@ admin_header('Dashboard', 'dashboard');
       <span>PHP <?= e(PHP_VERSION) ?></span>
       <span><?= db_driver() === 'mysql' ? 'MySQL/MariaDB' : 'SQLite' ?></span>
       <span>Theme: <?= e(list_themes()[active_theme()]['name'] ?? active_theme()) ?></span>
+      <?php if ($donate !== '' && !$donateBox): ?><a class="sysinfo-donate" href="<?= e($donate) ?>" target="_blank" rel="noopener"><?= admin_icon('heart') ?> Unterstützen</a><?php endif; ?>
     </div>
   </section>
 </div>
+
+<?php if ($donateBox): ?>
+  <section class="card donate-card">
+    <span class="donate-icon"><?= admin_icon('heart') ?></span>
+    <div class="donate-text">
+      <h2 class="card-title">Baustein CMS unterstützen</h2>
+      <p class="muted">Baustein CMS ist kostenlos und wird in der Freizeit weiterentwickelt. Wenn es dir gefällt, freue ich mich über eine kleine Spende. Sie hilft, neue Funktionen und Updates zu bauen.</p>
+    </div>
+    <div class="donate-actions">
+      <a class="btn btn-primary" href="<?= e($donate) ?>" target="_blank" rel="noopener">Jetzt spenden</a>
+      <form method="post" action="<?= e(admin_url('donate-hide')) ?>"><?= csrf_field() ?><button class="btn btn-ghost">Ausblenden</button></form>
+    </div>
+  </section>
+<?php endif; ?>
 <?php
 admin_footer();
