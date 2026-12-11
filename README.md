@@ -412,6 +412,10 @@ Diese Plugins installierst du unter **Plugins → Plugins entdecken** mit einem 
 | **Geschützter Bereich** | Einzelne Seiten (auf Wunsch mit Unterseiten) mit einem gemeinsamen Passwort schützen oder nur für Mitglieder mit eigenem Zugang freigeben. Geschützte Inhalte erscheinen nicht in der Suche, der Sitemap oder im Seiten-Cache. Mitglieder legst du unter **Geschützter Bereich → Mitglieder** an. |
 | **Kommentare** | Kommentare unter Blog-Beiträgen, mit Freigabe durch dich, Spam-Schutz ohne Captcha, E-Mail-Benachrichtigung und Antworten direkt aus der Verwaltung. |
 | **WordPress-Import** | Übernimmt Seiten, Beiträge, Bilder, Kategorien, Schlagwörter und Kommentare aus einer WordPress-Exportdatei (*Werkzeuge → Daten exportieren*) und wandelt die Inhalte in Blöcke um. Legt Weiterleitungen von den alten Adressen an. Mehrfaches Importieren erzeugt nichts doppelt. Seiten-Baukästen wie Elementor oder Divi werden nur teilweise übernommen. |
+| **Speisekarte** | Block „Speisekarte“: Gerichte oder Produkte in Kategorien mit Preis, Beschreibung, Allergenen, Kennzeichnung (vegetarisch, vegan, scharf) und Sprungleiste. |
+| **Online-Terminbuchung** | Kunden buchen Termine direkt auf deiner Website: Leistung wählen, freien Tag und freie Uhrzeit aussuchen. Mit deinen Öffnungszeiten, Bestätigung per E-Mail, Erinnerung am Vortag, Absage-Link und Kalender-Abo. |
+| **Newsletter** | Block „Newsletter-Anmeldung“ mit Bestätigung per E-Mail (Double-Opt-in). Rundschreiben schreibst du in der Verwaltung und verschickst sie an alle Abonnenten, mit Abmelde-Link in jeder E-Mail. |
+| **Forum** | Eigenes Forum unter `/forum`: Besucher registrieren sich mit E-Mail-Bestätigung, starten Themen und antworten. Mit Bereichen, Benachrichtigung bei Antworten, „Gefällt mir“, Suche, Profilen, Melde-Funktion und Moderation. |
 
 ---
 

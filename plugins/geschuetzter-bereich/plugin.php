@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Geschützter Bereich
  * Description: Schütze einzelne Seiten (auf Wunsch samt Unterseiten) mit einem gemeinsamen Passwort oder gib sie nur für Mitglieder mit eigenem Zugang frei – z. B. für Vereinsmitglieder, Kunden oder Mitarbeiter.
- * Version: 1.0
+ * Version: 1.1
  * Author: Baustein CMS
  */
 defined('CMS') or exit;
@@ -124,7 +124,10 @@ function bs_gs_page_for_route(string $route): ?array
         return null;
     }
     $parts = explode('/', $route);
-    return get_post_by_slug('page', (string) end($parts));
+    $page = get_post_by_slug('page', (string) end($parts));
+    // Nur die richtige Adresse der Seite zählt. Sonst würde z. B. /forum/mitglieder gesperrt,
+    // nur weil eine geschützte Seite „mitglieder“ heißt. Falsche Adressen leitet index.php ohnehin um.
+    return $page && page_path($page) === $route ? $page : null;
 }
 
 /* ---------------------------------------------------------------------------
