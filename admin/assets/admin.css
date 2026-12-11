@@ -847,3 +847,4 @@ html.dark .sparkline polyline { stroke: #4b5363; }
 /* Plugins: Hinweis zur Suche nach Plugin-Updates */
 .plugin-update-status { margin: 0 0 1rem; gap: .5rem; align-items: center; }
 .plugin-update-status .danger { color: var(--danger); }
+.plugin-catalog-title { font-size: 17px; font-weight: 700; margin: 32px 0 12px; }

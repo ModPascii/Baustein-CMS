@@ -9,7 +9,8 @@
  *  1. liest die Versionsnummer aus core/bootstrap.php und prüft, ob install.php dieselbe hat,
  *  2. prüft alle PHP-Dateien auf Syntaxfehler,
  *  3. packt alles in baustein-cms-<version>.zip (oberster Ordner „baustein-cms“) – ohne
- *     Zugangsdaten, Datenbanken, Backups, hochgeladene Dateien und Entwickler-Dateien,
+ *     Zugangsdaten, Datenbanken, Backups, hochgeladene Dateien, Entwickler-Dateien und Plugins
+ *     (die gibt es einzeln im Plugin-Katalog),
  *  4. gibt die SHA-256-Prüfsumme aus.
  *
  * Auf GitHub erledigt das .github/workflows/veroeffentlichen.yml automatisch, sobald eine neue
@@ -46,6 +47,11 @@ $skip = function (string $rel): bool {
         return true;
     }
     if (preg_match('~(^|/)(\.DS_Store|Thumbs\.db|desktop\.ini)$~i', $rel) || preg_match('~\.(sqlite|sqlite3|db|zip|log)$~i', $rel)) {
+        return true;
+    }
+    // Plugins kommen nicht mehr mit, sie werden einzeln über den Plugin-Katalog verteilt (tools/build-plugins.php).
+    // Der leere Ordner plugins/ bleibt im Paket.
+    if (preg_match('~^plugins/.+~', $rel)) {
         return true;
     }
     // data/ und uploads/ nur mit ihren Schutzdateien

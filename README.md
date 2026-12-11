@@ -272,7 +272,7 @@ Unter *Backup & Update → Automatische Backups* legst du fest, wie oft das CMS 
 In beiden Fällen gilt: Das CMS
 
 1. legt vorher automatisch eine Sicherung der Programmdateien an (`data/backups/vor-update-….zip`),
-2. ersetzt `admin/`, `assets/`, `core/`, `index.php` und die mitgelieferten Themes, ergänzt neu mitgelieferte Plugins (ausgeschaltet) und ersetzt mitgelieferte Plugins, wenn das Update eine höhere Versionsnummer enthält,
+2. ersetzt `admin/`, `assets/`, `core/`, `index.php` und die mitgelieferten Themes (Plugins sind nicht mehr im Paket, sie bekommen eigene Updates, siehe unten),
 3. lässt `config.php`, `data/`, `uploads/`, eigene Themes und Plugins unverändert (eine gelöschte `install.php` bleibt gelöscht),
 4. passt die Datenbank beim nächsten Aufruf automatisch an.
 
@@ -289,12 +289,14 @@ In beiden Fällen gilt: Das CMS
 
 ### Plugin-Updates
 
-Die mitgelieferten Plugins bekommen Korrekturen und Neuerungen auch zwischen zwei CMS-Versionen. Einmal am Tag (zusammen mit der Suche nach CMS-Updates) fragt das CMS nach, ob es für deine installierten Plugins neuere Versionen gibt. Gibt es welche, steht in der Übersicht ein Hinweis, und unter *Plugins* erscheint beim jeweiligen Plugin der Knopf „Aktualisieren“. Mit „Jetzt suchen“ fragst du sofort nach.
+Die offiziellen Plugins kommen nicht mit dem CMS-Paket. Du installierst sie unter *Plugins → Plugins entdecken* mit einem Klick (danach sind sie ausgeschaltet, bis du sie aktivierst). Sie bekommen eigene Updates, auch zwischen zwei CMS-Versionen. Einmal am Tag (zusammen mit der Suche nach CMS-Updates) fragt das CMS nach, ob es für deine installierten Plugins neuere Versionen gibt. Gibt es welche, steht in der Übersicht ein Hinweis, und unter *Plugins* erscheint beim jeweiligen Plugin der Knopf „Aktualisieren“. Mit „Jetzt suchen“ fragst du sofort nach.
 
 - Ein aktives Plugin bleibt nach dem Update aktiv, seine Einstellungen bleiben erhalten.
 - Aktualisiert werden nur Plugins, die schon installiert sind. Eigene Plugins bleiben unberührt, auch wenn sie gleich heißen, denn der Autor muss übereinstimmen.
 - **Sicherheit:** Die Liste der Plugin-Updates ist digital unterschrieben. Das CMS prüft die Unterschrift und die Prüfsumme jeder Datei, bevor es etwas installiert. Dafür braucht der Server die PHP-Erweiterung `sodium`, die bei PHP 8 fast immer dabei ist. Fehlt sie, steht unter *Plugins* ein Hinweis, und Plugins aktualisierst du per ZIP-Datei.
-- Die Plugin-Updates kommen von GitHub (Release „plugins“ im Projekt). Dabei erfährt GitHub nur die Adresse deines Servers und die CMS-Version.
+- Katalog und Plugin-Updates kommen von GitHub (Release „plugins“ im Projekt). Dort kannst du jedes Plugin auch als ZIP herunterladen und unter *Plugins* hochladen, z. B. wenn dein Server keine Verbindung nach außen aufbauen darf.
+- Plugins, die schon auf deiner Website liegen, bleiben bei einem CMS-Update erhalten.
+- Die Plugin-Updates kommen von GitHub. Dabei erfährt GitHub nur die Adresse deines Servers und die CMS-Version.
 
 **Von Hand** geht es natürlich weiterhin: `admin/`, `assets/`, `core/`, `index.php` und `themes/standard/` per FTP ersetzen. Die Datenbank wird beim nächsten Aufruf automatisch aktualisiert.
 
@@ -388,9 +390,9 @@ Ein Theme ist ein Ordner unter `themes/` mit mindestens einer `theme.json`:
 
 ---
 
-## Mitgelieferte Plugins
+## Offizielle Plugins
 
-Diese Plugins liegen im Ordner `plugins/` und sind nach der Installation ausgeschaltet. Du aktivierst sie unter **Plugins**. Danach findest du die neuen Blöcke im Editor unter **Erweiterungen**.
+Diese Plugins installierst du unter **Plugins → Plugins entdecken** mit einem Klick. Danach aktivierst du sie dort. Danach findest du die neuen Blöcke im Editor unter **Erweiterungen**.
 
 | Plugin | Was es macht |
 |---|---|
