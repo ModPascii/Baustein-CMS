@@ -2,6 +2,7 @@
 
 Ein schlankes, kostenloses Content-Management-System zum Selbsthosten. Es funktioniert ähnlich wie WordPress, ist aber kleiner und schneller.
 
+**Website:** https://baustein-cms.com
 **Projektseite und Downloads:** https://github.com/ModPascii/baustein-cms (die neueste Version findest du unter *Releases*)
 
 **Inhalte**
@@ -26,6 +27,7 @@ Ein schlankes, kostenloses Content-Management-System zum Selbsthosten. Es funkti
 **Verwaltung**
 - **Besucherstatistik ohne Cookies** und ohne Cookie-Banner
 - **Backup per Klick** und **Updates mit einem Klick**: Das CMS meldet neue Versionen selbst (abschaltbar). Updates per ZIP-Datei gehen weiterhin.
+- **Plugin-Katalog:** Offizielle Plugins wie Formulare, Termine oder Karte installierst du mit einem Klick. Sie bekommen eigene Updates, digital unterschrieben und vor der Installation geprüft.
 - **Themes und Plugins als ZIP hochladen**
 - **Benutzer** mit den Rollen *Administrator* und *Redakteur*
 - **Zwei-Faktor-Anmeldung** mit jeder Authenticator-App
@@ -58,6 +60,7 @@ Ohne `zip` funktionieren Backups und ZIP-Uploads nicht. Ohne `gd` werden Bilder 
    - **SQLite**, wenn du nichts weiter einrichten willst (empfohlen für kleine und mittlere Websites), oder
    - **MySQL/MariaDB**, wenn dein Hoster eine Datenbank bereitstellt. Die Zugangsdaten findest du im Kundenbereich deines Hosters.
 4. **Fertig:** Die Verwaltung erreichst du unter `https://deine-domain.de/admin/`.
+5. **Plugins (optional):** Das Paket enthält keine Plugins. Unter **Plugins → Plugins entdecken** installierst du die, die du brauchst, mit einem Klick.
 5. Lösche danach zur Sicherheit die Datei `install.php` vom Server. Solange `config.php` existiert, ist sie zwar ohnehin gesperrt. Spätere Updates spielen sie nicht wieder auf.
 
 Falls das Installationsprogramm meldet, dass ein Ordner nicht beschreibbar ist: Setze im FTP-Programm die Rechte für den Hauptordner sowie für `uploads/` und `data/` auf `755`. Wenn das nicht reicht, versuche `775`.
@@ -96,7 +99,7 @@ Ohne diese Regeln läuft das CMS trotzdem. Die Adressen sehen dann aber so aus: 
 | **Statistik** | Seitenaufrufe, Besucher, beliebte Seiten und Herkunft |
 | **Menüs** | Links für Kopf- und Fußzeile anlegen und sortieren |
 | **Design** | Theme wählen oder als ZIP hochladen, Farben, Schriften, Logo, Social Media und eigenes CSS |
-| **Plugins** | Erweiterungen hochladen, aktivieren und deaktivieren |
+| **Plugins** | Offizielle Plugins aus dem Katalog installieren und aktualisieren, eigene als ZIP hochladen, aktivieren und deaktivieren |
 | **Benutzer** | Weitere Personen einladen (Administrator oder Redakteur) |
 | **Einstellungen** | *Allgemein* (Startseite, Blog, Cache, Statistik), *E-Mail* und *Weiterleitungen* (mit Liste „Seite nicht gefunden“) |
 | **Backup & Update** | Backups erstellen und herunterladen, automatische Backups, Updates einspielen, Server-Infos |
@@ -296,9 +299,8 @@ Die offiziellen Plugins kommen nicht mit dem CMS-Paket. Du installierst sie unte
 - Ein aktives Plugin bleibt nach dem Update aktiv, seine Einstellungen bleiben erhalten.
 - Aktualisiert werden nur Plugins, die schon installiert sind. Eigene Plugins bleiben unberührt, auch wenn sie gleich heißen, denn der Autor muss übereinstimmen.
 - **Sicherheit:** Die Liste der Plugin-Updates ist digital unterschrieben. Das CMS prüft die Unterschrift und die Prüfsumme jeder Datei, bevor es etwas installiert. Dafür braucht der Server die PHP-Erweiterung `sodium`, die bei PHP 8 fast immer dabei ist. Fehlt sie, steht unter *Plugins* ein Hinweis, und Plugins aktualisierst du per ZIP-Datei.
-- Katalog und Plugin-Updates kommen von GitHub (Release „plugins“ im Projekt). Dort kannst du jedes Plugin auch als ZIP herunterladen und unter *Plugins* hochladen, z. B. wenn dein Server keine Verbindung nach außen aufbauen darf.
-- Plugins, die schon auf deiner Website liegen, bleiben bei einem CMS-Update erhalten.
-- Die Plugin-Updates kommen von GitHub. Dabei erfährt GitHub nur die Adresse deines Servers und die CMS-Version.
+- Katalog und Plugin-Updates kommen von GitHub ([Release „plugins“](https://github.com/ModPascii/baustein-cms/releases/tag/plugins)). Dabei erfährt GitHub nur die Adresse deines Servers und die CMS-Version. Dort kannst du jedes Plugin auch als ZIP herunterladen und unter *Plugins* hochladen, z. B. wenn dein Server keine Verbindung nach außen aufbauen darf.
+- Plugins, die schon auf deiner Website liegen, bleiben bei einem CMS-Update erhalten. Bis Version 1.2.3 kamen die Plugins mit dem CMS-Paket mit.
 
 **Von Hand** geht es natürlich weiterhin: `admin/`, `assets/`, `core/`, `index.php` und `themes/standard/` per FTP ersetzen. Die Datenbank wird beim nächsten Aufruf automatisch aktualisiert.
 
@@ -394,7 +396,7 @@ Ein Theme ist ein Ordner unter `themes/` mit mindestens einer `theme.json`:
 
 ## Offizielle Plugins
 
-Diese Plugins installierst du unter **Plugins → Plugins entdecken** mit einem Klick. Danach aktivierst du sie dort. Danach findest du die neuen Blöcke im Editor unter **Erweiterungen**.
+Diese Plugins installierst du unter **Plugins → Plugins entdecken** mit einem Klick und aktivierst sie dann. Ihre Blöcke findest du anschließend im Editor unter **Erweiterungen**.
 
 | Plugin | Was es macht |
 |---|---|
@@ -504,6 +506,8 @@ Alle Installationen mit eingeschalteter Update-Suche sehen die neue Version inne
 Zum Ausprobieren baut `php tools/build-release.php` die ZIP auch auf dem eigenen Computer.
 
 Die offizielle Update-Quelle steht als `CMS_UPDATE_SOURCE` in `core/bootstrap.php`.
+
+**Plugins veröffentlichen:** Die offiziellen Plugins liegen im Ordner `plugins/` dieses Projekts, kommen aber nicht in die CMS-ZIP. Sobald sich auf `main` etwas in `plugins/` ändert, packt GitHub alle Plugins, schreibt die Liste `plugins.json` und unterschreibt sie (`.github/workflows/plugins.yml`, Secret `PLUGIN_SIGNING_KEY`). Alles landet im Release `plugins`. An die Websites verteilt wird ein Plugin nur, wenn in seiner `plugin.php` die Zeile `Version:` höher ist als vorher. Braucht es eine neuere CMS-Version, kommt `Requires CMS: X.Y.Z` dazu.
 
 ---
 
