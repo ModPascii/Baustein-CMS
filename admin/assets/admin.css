@@ -843,3 +843,7 @@ html.dark .stats-chart-svg .crosshair { stroke: #5d6678; }
 html.dark .chart-tip { border-color: var(--border); }
 html.dark .tip-row strong { color: var(--text); }
 html.dark .sparkline polyline { stroke: #4b5363; }
+
+/* Plugins: Hinweis zur Suche nach Plugin-Updates */
+.plugin-update-status { margin: 0 0 1rem; gap: .5rem; align-items: center; }
+.plugin-update-status .danger { color: var(--danger); }

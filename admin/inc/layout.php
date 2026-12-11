@@ -6,6 +6,7 @@ defined('CMS') or exit;
 
 require_once CMS_ROOT . '/core/updates.php';
 require_once CMS_ROOT . '/core/system.php';
+require_once CMS_ROOT . '/core/plugin-updates.php';
 
 $GLOBALS['ADMIN_SCRIPTS'] = [];
 

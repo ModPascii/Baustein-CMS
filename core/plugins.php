@@ -23,12 +23,9 @@ function list_plugins(): array
         if (!preg_match('/^[a-z0-9_\-]+$/i', $slug)) {
             continue;
         }
-        $head = (string) file_get_contents($file, false, null, 0, 8192);
-        $meta = ['name' => $slug, 'description' => '', 'version' => '', 'author' => ''];
-        foreach (['name' => 'Plugin Name', 'description' => 'Description', 'version' => 'Version', 'author' => 'Author'] as $k => $label) {
-            if (preg_match('/^[ \t\/*#@]*' . preg_quote($label, '/') . ':(.*)$/mi', $head, $m)) {
-                $meta[$k] = trim($m[1]);
-            }
+        $meta = plugin_header($file);
+        if ($meta['name'] === '') {
+            $meta['name'] = $slug;
         }
         $meta['slug'] = $slug;
         $meta['file'] = $file;
@@ -36,6 +33,35 @@ function list_plugins(): array
     }
     ksort($out);
     return $out;
+}
+
+/**
+ * Angaben aus dem Kopf-Kommentar einer plugin.php lesen.
+ * „Requires CMS“ ist die kleinste Version von Baustein CMS, mit der das Plugin läuft (optional).
+ *
+ * @return array{name:string,description:string,version:string,author:string,requires:string}
+ */
+function plugin_header(string $file): array
+{
+    $head = (string) @file_get_contents($file, false, null, 0, 8192);
+    $meta = ['name' => '', 'description' => '', 'version' => '', 'author' => '', 'requires' => ''];
+    foreach (['name' => 'Plugin Name', 'description' => 'Description', 'version' => 'Version', 'author' => 'Author', 'requires' => 'Requires CMS'] as $k => $label) {
+        if (preg_match('/^[ \t\/*#@]*' . preg_quote($label, '/') . ':(.*)$/mi', $head, $m)) {
+            $meta[$k] = trim($m[1]);
+        }
+    }
+    return $meta;
+}
+
+/** Vergleich zweier Plugin-Köpfe: gleicher Autor, gültige und höhere Versionsnummer */
+function plugin_is_update(array $new, array $installed): bool
+{
+    $valid = '~^\d+(\.\d+){0,3}([.\-+]?[a-z0-9]+)*$~i';
+    return ($new['author'] ?? '') !== ''
+        && strcasecmp(trim((string) $new['author']), trim((string) ($installed['author'] ?? ''))) === 0
+        && preg_match($valid, (string) ($new['version'] ?? ''))
+        && preg_match($valid, (string) ($installed['version'] ?? ''))
+        && version_compare((string) $new['version'], (string) $installed['version'], '>');
 }
 
 function active_plugins(): array
