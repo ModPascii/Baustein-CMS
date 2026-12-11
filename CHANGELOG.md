@@ -2,11 +2,14 @@
 
 ## Nächste Version
 
+**Plugins zum Installieren mit einem Klick**
+- Unter *Plugins* gibt es jetzt den Bereich „Plugins entdecken“. Dort installierst du die offiziellen Plugins (z. B. Formulare, Karte, Termine) mit einem Klick.
+- Das CMS-Paket enthält dafür keine Plugins mehr und bleibt schlanker. Plugins, die schon auf deiner Website liegen, bleiben erhalten.
+
 **Plugin-Updates**
-- Die mitgelieferten Plugins (z. B. Formulare, Karte, Termine) bekommen jetzt eigene Updates, auch zwischen zwei CMS-Versionen. Unter *Plugins* erscheint dann beim Plugin der Knopf „Aktualisieren“, und in der Übersicht steht ein Hinweis.
+- Die offiziellen Plugins bekommen jetzt eigene Updates, auch zwischen zwei CMS-Versionen. Unter *Plugins* erscheint dann beim Plugin der Knopf „Aktualisieren“, und in der Übersicht steht ein Hinweis.
 - Das CMS sucht einmal am Tag danach, zusammen mit der Suche nach CMS-Updates. Mit „Jetzt suchen“ unter *Plugins* fragst du sofort nach.
 - Jedes Plugin-Update ist digital unterschrieben und wird vor der Installation geprüft. Eigene Plugins werden nie ersetzt.
-- Auch ein normales CMS-Update bringt mitgelieferte Plugins jetzt auf den neuesten Stand. Bisher wurden nur neue Plugins ergänzt.
 
 ## 1.2.3
 

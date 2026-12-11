@@ -13,6 +13,7 @@ if (PHP_SAPI !== 'cli') {
 define('CMS', true);
 define('CMS_VERSION', '1.2.0');
 define('CMS_UPDATE_SOURCE', '');
+define('CMS_ROOT', sys_get_temp_dir() . '/baustein-tests-' . getmypid());
 function e($s): string
 {
     return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
@@ -244,6 +245,9 @@ $m = plugin_updates_match($inst, $parsed, '1.2.4');
 check('Update nur für installierte Plugins mit passender CMS-Version', array_keys($m) === ['karte']);
 check('nicht installierte Plugins werden nicht angeboten', plugin_updates_match([], $parsed, '1.2.4') === []);
 check('eigenes Plugin mit gleichem Ordnernamen wird nicht ersetzt', plugin_updates_match(['karte' => ['version' => '1.0', 'author' => 'Ich']], $parsed, '1.2.4') === []);
+check('Katalog zeigt nur nicht installierte, passende Plugins', array_keys(plugin_catalog_match(['karte' => $inst['karte']], $parsed, '1.2.4')) === [] && array_keys(plugin_catalog_match([], $parsed, '9.0')) === ['karte', 'termine']);
+check('Katalog ohne Plugins mit zu neuer CMS-Anforderung', array_keys(plugin_catalog_match([], $parsed, '1.2.4')) === ['karte']);
+check('Beschreibung wird gelesen', array_key_exists('description', $parsed['karte']));
 check('Bootstrap enthält einen gültigen öffentlichen Schlüssel', preg_match("/define\\('CMS_PLUGIN_KEY',\\s*'([^']+)'\\)/", (string) file_get_contents($root . '/core/bootstrap.php'), $km) === 1 && strlen((string) base64_decode($km[1], true)) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES);
 
 echo "$ok Tests bestanden, $fail fehlgeschlagen\n";

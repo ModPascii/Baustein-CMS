@@ -306,7 +306,7 @@ function install_sample_content(int $uid, string $site): void
         blk('heading', ['text' => 'Häufige Fragen', 'level' => 'h2']),
         blk('faq', ['schema' => true, 'items' => [
             ['question' => 'Wie bearbeite ich diese Seite?', 'answer' => 'Melde dich unter /admin an, öffne „Seiten“ und klicke auf „Über uns“.'],
-            ['question' => 'Kann ich eigene Blöcke hinzufügen?', 'answer' => 'Ja – über Plugins. Ein Beispiel-Plugin liegt im Ordner „plugins“.'],
+            ['question' => 'Kann ich eigene Blöcke hinzufügen?', 'answer' => 'Ja – über Plugins. Offizielle Plugins installierst du unter „Plugins“ mit einem Klick.'],
         ]]),
     ], $uid);
 

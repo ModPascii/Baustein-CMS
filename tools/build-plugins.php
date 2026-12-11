@@ -96,6 +96,7 @@ foreach (glob($root . '/plugins/*/plugin.php') ?: [] as $file) {
         'name' => $h['name'],
         'version' => $h['version'],
         'author' => $h['author'],
+        'description' => $h['description'],
         'url' => $baseUrl . '/' . rawurlencode($zipName),
         'sha256' => hash_file('sha256', $zipPath),
     ];
