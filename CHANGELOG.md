@@ -1,9 +1,16 @@
 # Änderungen
 
-## Nächste Version
+## 1.2.6
 
 **Neues Logo**
 - Baustein CMS hat ein neues Zeichen: ein „B“ aus drei Bausteinen. Du siehst es in der Verwaltung, auf der Anmeldeseite, in der Leiste oben auf deiner Website und bei der Installation. Auch der Browser-Tab der Verwaltung zeigt es jetzt als Symbol.
+
+**Schöne E-Mails**
+- Neu unter *Einstellungen → E-Mail-Gestaltung*: Alle E-Mails deiner Website bekommen dein Logo, deine Farbe, eine Schrift und eine Fußzeile, z. B. mit Adresse oder Öffnungszeiten. Links werden zu gut sichtbaren Knöpfen.
+- Betreff und Text jeder E-Mail kannst du selbst ändern: Passwort vergessen, Kontaktformular, Formulare, Newsletter-Bestätigung und alle E-Mails der Terminbuchung. Platzhalter wie `{name}` setzen die echten Angaben ein.
+- Rechts siehst du sofort eine Vorschau. Mit „Test-E-Mail an mich“ prüfst du das Ergebnis im eigenen Postfach.
+- E-Mail-Programme ohne Gestaltung bekommen weiter den reinen Text. Wer das nicht möchte, schaltet die Gestaltung mit einem Klick aus.
+- Dafür gibt es Updates für die Plugins **Formular-Baukasten**, **Newsletter** und **Online-Terminbuchung** (je Version 1.1). Du findest sie unter *Plugins*.
 
 ## 1.2.5
 
