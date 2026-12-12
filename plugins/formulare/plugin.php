@@ -7,6 +7,19 @@
  */
 defined('CMS') or exit;
 
+add_filter('mail_templates', function (array $t) {
+    $t['formular_eintrag'] = [
+        'group' => 'Formulare',
+        'label' => 'Neuer Eintrag (an dich)',
+        'to' => 'dich (Empfänger aus dem Block „Formular“)',
+        'subject' => '{betreff}',
+        'body' => "Neuer Eintrag im Formular „{formular}“ auf {website}\n\n{felder}\n\n-- \nGesendet am {datum}.\nAlle Einträge als Liste: {link}\n",
+        'vars' => ['betreff' => 'Betreff aus dem Block „Formular“', 'formular' => 'Name des Formulars', 'name' => 'Name des Absenders (falls abgefragt)', 'email' => 'E-Mail des Absenders (falls abgefragt)', 'felder' => 'Alle Angaben aus dem Formular', 'datum' => 'Datum und Uhrzeit', 'link' => 'Link zur Liste aller Einträge'],
+        'sample' => ['betreff' => 'Neuer Formular-Eintrag: Anmeldung Backkurs', 'formular' => 'Anmeldung Backkurs', 'name' => 'Max Beispiel', 'email' => 'max@example.com', 'felder' => "Name: Max Beispiel\nE-Mail: max@example.com\nPersonen: 2\n\nSeite: https://example.com/backkurse", 'datum' => '12.12.2026, 10:30 Uhr', 'link' => 'https://example.com/admin/?p=plugin&slug=formulare'],
+    ];
+    return $t;
+});
+
 $GLOBALS['BS_FF_STATE'] = [];
 
 /* ---------------------------------------------------------------------------
@@ -545,16 +558,22 @@ function bs_ff_handle_post(): void
     $recipient = trim((string) bd($d, 'recipient'));
     $to = filter_var($recipient, FILTER_VALIDATE_EMAIL) ? $recipient : site_contact_email();
     if ($to !== '') {
-        $body = 'Neuer Eintrag im Formular „' . $formTitle . '“ auf ' . site_name() . "\n\n";
+        $fields = '';
         foreach ($data as $label => $value) {
-            $body .= strpos((string) $value, "\n") !== false ? "\n" . $label . ":\n" . $value . "\n\n" : $label . ': ' . ($value !== '' ? $value : '–') . "\n";
+            $fields .= strpos((string) $value, "\n") !== false ? "\n" . $label . ":\n" . $value . "\n\n" : $label . ': ' . ($value !== '' ? $value : '–') . "\n";
         }
         foreach ($files as $f) {
-            $body .= "\nDatei „" . $f['name'] . '“ herunterladen (Anmeldung nötig): ' . trusted_absolute_url(admin_url('plugin', ['slug' => 'formulare', 'datei' => $f['token']])) . "\n";
+            $fields .= "\nDatei „" . $f['name'] . '“ herunterladen (Anmeldung nötig): ' . trusted_absolute_url(admin_url('plugin', ['slug' => 'formulare', 'datei' => $f['token']])) . "\n";
         }
-        $body .= "\nSeite: " . $msgData['Seite'] . "\n-- \nGesendet am " . format_date(now(), true) . ".\n"
-            . 'Alle Einträge als Liste: ' . trusted_absolute_url(admin_url('plugin', ['slug' => 'formulare'])) . "\n";
+        $fields .= "\nSeite: " . $msgData['Seite'];
         $subject = (trim((string) bd($d, 'subject')) ?: 'Neuer Formular-Eintrag') . ': ' . $formTitle;
+        $listUrl = trusted_absolute_url(admin_url('plugin', ['slug' => 'formulare']));
+        if (function_exists('mail_template')) {
+            [$subject, $body] = mail_template('formular_eintrag', ['betreff' => $subject, 'formular' => $formTitle, 'name' => $name, 'email' => $email, 'felder' => trim($fields), 'datum' => format_date(now(), true), 'link' => $listUrl]);
+        } else {
+            $body = 'Neuer Eintrag im Formular „' . $formTitle . '“ auf ' . site_name() . "\n\n" . trim($fields) . "\n-- \nGesendet am " . format_date(now(), true) . ".\n"
+                . 'Alle Einträge als Liste: ' . $listUrl . "\n";
+        }
         send_mail($to, $subject, $body, $email !== '' ? ['reply_to' => $email, 'reply_name' => $name] : []);
     }
     do_action('contact_form_sent', $msgId, $data);

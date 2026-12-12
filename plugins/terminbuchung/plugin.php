@@ -293,46 +293,82 @@ function bs_tb_details(array $b): string
     return $t;
 }
 
+/** Texte der E-Mails an Kunden. Änderbar unter Einstellungen → E-Mail-Gestaltung (ab Baustein CMS mit E-Mail-Gestaltung). */
+function bs_tb_mail_texts(): array
+{
+    $hello = "Hallo {name},\n\n";
+    $end = "\n\n{nachricht}\n\n{details}\n\nViele Grüße\n{website}\n";
+    return [
+        'request' => ['Anfrage erhalten', 'Deine Terminanfrage bei {website}', $hello . 'danke für deine Anfrage! Wir haben sie erhalten und melden uns, sobald wir den Termin bestätigt haben.' . $end],
+        'booked' => ['Termin gebucht', 'Dein Termin am {termin}', $hello . 'dein Termin ist gebucht. Wir freuen uns auf dich!' . $end],
+        'confirmed' => ['Termin bestätigt', 'Dein Termin ist bestätigt: {termin}', $hello . 'gute Nachricht: Wir haben deinen Termin bestätigt. Wir freuen uns auf dich!' . $end],
+        'declined' => ['Anfrage abgelehnt', 'Deine Terminanfrage für den {termin}', $hello . 'leider können wir dir diesen Termin nicht anbieten.' . $end],
+        'cancelled' => ['Termin abgesagt (von dir)', 'Dein Termin am {termin} wurde abgesagt', $hello . 'leider müssen wir deinen Termin absagen.' . $end],
+        'cancelled_self' => ['Termin abgesagt (vom Kunden)', 'Du hast deinen Termin am {termin} abgesagt', $hello . 'du hast deinen Termin abgesagt. Schade, vielleicht klappt es ein anderes Mal.' . $end],
+        'moved' => ['Termin geändert', 'Dein Termin wurde geändert: {termin}', $hello . 'wir haben deinen Termin geändert. Hier sind die neuen Angaben.' . $end],
+        'reminder' => ['Erinnerung am Vortag', 'Erinnerung: Dein Termin {wann}', $hello . 'wir möchten dich an deinen Termin erinnern.' . $end],
+    ];
+}
+
+add_filter('mail_templates', function (array $t) {
+    $sampleDetails = "Leistung: Haarschnitt\nTermin: Freitag, 18.12.2026, 10:00 – 10:30 Uhr\n\nTermin ansehen, in den Kalender eintragen oder absagen:\nhttps://example.com/termin/…";
+    foreach (bs_tb_mail_texts() as $kind => [$label, $subject, $body]) {
+        $t['termin_' . $kind] = [
+            'group' => 'Online-Terminbuchung',
+            'label' => $label,
+            'to' => 'Kunden',
+            'subject' => $subject,
+            'body' => $body,
+            'vars' => ['name' => 'Name des Kunden', 'termin' => 'Datum und Uhrzeit, kurz', 'wann' => '„morgen um 10:00 Uhr“ oder „am …“', 'leistung' => 'Gebuchte Leistung', 'nachricht' => 'Deine persönliche Nachricht (falls geschrieben)', 'details' => 'Termin-Angaben mit Link zum Ansehen oder Absagen', 'link' => 'Link zum Termin'],
+            'sample' => ['name' => 'Anna Muster', 'termin' => '18.12.2026 um 10:00 Uhr', 'wann' => 'morgen um 10:00 Uhr', 'leistung' => 'Haarschnitt', 'nachricht' => '', 'details' => $sampleDetails, 'link' => 'https://example.com/termin/…'],
+        ];
+    }
+    return $t;
+});
+
 /** E-Mail an den Kunden. $kind: request, booked, confirmed, declined, cancelled, cancelled_self, moved, reminder */
 function bs_tb_mail_customer(array $b, string $kind, string $msg = '')
 {
     if (!filter_var((string) $b['email'], FILTER_VALIDATE_EMAIL)) {
         return 'Keine E-Mail-Adresse';
     }
-    $short = format_date((string) $b['start_at']) . ' um ' . date('H:i', strtotime((string) $b['start_at'])) . ' Uhr';
-    $site = site_name();
-    $texts = [
-        'request' => ['Deine Terminanfrage bei ' . $site, "danke für deine Anfrage! Wir haben sie erhalten und melden uns, sobald wir den Termin bestätigt haben."],
-        'booked' => ['Dein Termin am ' . $short, "dein Termin ist gebucht. Wir freuen uns auf dich!"],
-        'confirmed' => ['Dein Termin ist bestätigt: ' . $short, "gute Nachricht: Wir haben deinen Termin bestätigt. Wir freuen uns auf dich!"],
-        'declined' => ['Deine Terminanfrage für den ' . $short, "leider können wir dir diesen Termin nicht anbieten."],
-        'cancelled' => ['Dein Termin am ' . $short . ' wurde abgesagt', "leider müssen wir deinen Termin absagen."],
-        'cancelled_self' => ['Du hast deinen Termin am ' . $short . ' abgesagt', "du hast deinen Termin abgesagt. Schade, vielleicht klappt es ein anderes Mal."],
-        'moved' => ['Dein Termin wurde geändert: ' . $short, "wir haben deinen Termin geändert. Hier sind die neuen Angaben."],
-        'reminder' => ['Erinnerung: Dein Termin ' . (date('Y-m-d', strtotime((string) $b['start_at'])) === date('Y-m-d', strtotime('+1 day')) ? 'morgen' : 'am ' . format_date((string) $b['start_at'])) . ' um ' . date('H:i', strtotime((string) $b['start_at'])) . ' Uhr', "wir möchten dich an deinen Termin erinnern."],
-    ];
+    $texts = bs_tb_mail_texts();
     if (!isset($texts[$kind])) {
         return 'Unbekannt';
     }
-    [$subject, $intro] = $texts[$kind];
-    $body = 'Hallo ' . $b['name'] . ",\n\n" . $intro . "\n\n";
-    if (trim($msg) !== '') {
-        $body .= trim($msg) . "\n\n";
-    }
-    $body .= bs_tb_details($b) . "\n";
+    $time = date('H:i', strtotime((string) $b['start_at']));
+    $short = format_date((string) $b['start_at']) . ' um ' . $time . ' Uhr';
+    $details = rtrim(bs_tb_details($b)) . "\n\n";
     if (in_array($kind, ['request', 'booked', 'confirmed', 'moved', 'reminder'], true)) {
         $canCancel = bs_tb_can_cancel($b);
-        $body .= ($canCancel ? 'Termin ansehen, in den Kalender eintragen oder absagen:' : 'Termin ansehen und in den Kalender eintragen:') . "\n" . bs_tb_link($b) . "\n\n";
+        $details .= ($canCancel ? 'Termin ansehen, in den Kalender eintragen oder absagen:' : 'Termin ansehen und in den Kalender eintragen:') . "\n" . bs_tb_link($b) . "\n\n";
         if (in_array($kind, ['booked', 'confirmed', 'moved', 'reminder'], true)) {
-            $body .= $canCancel
+            $details .= $canCancel
                 ? 'Falls du nicht kommen kannst, sag bitte bis ' . (int) bs_tb_opt('cancel') . " Stunden vorher über den Link ab.\n\n"
-                : "Falls du nicht kommen kannst, gib uns bitte kurz Bescheid – antworte einfach auf diese E-Mail.\n\n";
+                : "Falls du nicht kommen kannst, gib uns bitte kurz Bescheid. Antworte einfach auf diese E-Mail.\n\n";
         }
     }
     if (in_array($kind, ['declined', 'cancelled'], true) && $b['source_url'] !== '') {
-        $body .= "Gerne kannst du einen anderen Termin auswählen:\n" . $b['source_url'] . "\n\n";
+        $details .= "Gerne kannst du einen anderen Termin auswählen:\n" . $b['source_url'] . "\n\n";
     }
-    $body .= "Viele Grüße\n" . $site . "\n";
+    $vars = [
+        'name' => (string) $b['name'],
+        'termin' => $short,
+        'wann' => (date('Y-m-d', strtotime((string) $b['start_at'])) === date('Y-m-d', strtotime('+1 day')) ? 'morgen' : 'am ' . format_date((string) $b['start_at'])) . ' um ' . $time . ' Uhr',
+        'leistung' => (string) $b['service_name'],
+        'nachricht' => trim($msg),
+        'details' => rtrim($details),
+        'link' => bs_tb_link($b),
+        'website' => site_name(),
+    ];
+    if (function_exists('mail_template')) {
+        [$subject, $body] = mail_template('termin_' . $kind, $vars);
+    } else {
+        // Ältere CMS-Version ohne E-Mail-Gestaltung
+        $fill = fn (string $s) => strtr($s, array_combine(array_map(fn ($k) => '{' . $k . '}', array_keys($vars)), array_values($vars)));
+        $subject = $fill($texts[$kind][1]);
+        $body = preg_replace("/\n{3,}/", "\n\n", $fill($texts[$kind][2]));
+    }
     $replyTo = bs_tb_notify_to();
     return send_mail((string) $b['email'], $subject, $body, $replyTo !== '' ? ['reply_to' => $replyTo] : []);
 }

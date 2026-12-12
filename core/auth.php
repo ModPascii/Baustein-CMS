@@ -202,11 +202,8 @@ function send_password_reset(string $login): void
     $token = bin2hex(random_bytes(24));
     q('UPDATE {users} SET reset_hash = ?, reset_expires = ? WHERE id = ?', [hash('sha256', $token), date('Y-m-d H:i:s', time() + 3600), $user['id']]);
     $link = trusted_absolute_url(admin_url('reset', ['u' => $user['id'], 't' => $token]));
-    $body = 'Hallo ' . user_name($user) . ",\n\n"
-        . 'für dein Konto „' . $user['username'] . '“ auf ' . site_name() . " wurde ein neues Passwort angefordert.\n\n"
-        . "Über diesen Link legst du ein neues Passwort fest (gültig für 1 Stunde):\n" . $link . "\n\n"
-        . "Wenn du das nicht warst, ignoriere diese E-Mail einfach – dein Passwort bleibt dann unverändert.\n";
-    send_mail($user['email'], 'Neues Passwort für ' . site_name(), $body);
+    [$subject, $body] = mail_template('passwort', ['name' => user_name($user), 'benutzername' => (string) $user['username'], 'link' => $link]);
+    send_mail($user['email'], $subject, $body);
 }
 
 /** Link aus der E-Mail prüfen. Gibt den Benutzer zurück oder null. */

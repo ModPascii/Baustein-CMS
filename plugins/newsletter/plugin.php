@@ -109,14 +109,34 @@ function bs_nl_subscribe(string $email, string $name, string $source): void
     }
 }
 
+add_filter('mail_templates', function (array $t) {
+    $t['newsletter_bestaetigen'] = [
+        'group' => 'Newsletter',
+        'label' => 'Anmeldung bestätigen',
+        'to' => 'neue Abonnenten',
+        'subject' => 'Bitte bestätige deine Newsletter-Anmeldung bei {website}',
+        'body' => "Hallo {name},\n\nbitte bestätige deine Anmeldung zum Newsletter von {website}:\n\n{link}\n\n"
+            . "Erst nach der Bestätigung bekommst du E-Mails von uns.\nWenn du dich nicht angemeldet hast, ignoriere diese E-Mail einfach. Dann passiert nichts.\n",
+        'vars' => ['name' => 'Name (falls angegeben)', 'email' => 'E-Mail-Adresse', 'link' => 'Link zum Bestätigen (Pflicht)'],
+        'sample' => ['name' => 'Anna', 'email' => 'anna@example.com', 'link' => 'https://example.com/newsletter/bestaetigen?…'],
+        'required' => ['link'],
+    ];
+    return $t;
+});
+
 /** @return true|string */
 function bs_nl_send_confirm(array $s)
 {
     q('UPDATE {nl_subscribers} SET mailed_at = ? WHERE id = ?', [now(), $s['id']]);
     $name = trim((string) $s['name']);
+    $link = bs_nl_link('confirm', $s);
+    if (function_exists('mail_template')) {
+        [$subject, $body] = mail_template('newsletter_bestaetigen', ['name' => $name, 'email' => (string) $s['email'], 'link' => $link]);
+        return send_mail((string) $s['email'], $subject, $body);
+    }
     $body = 'Hallo' . ($name !== '' ? ' ' . $name : '') . ",\n\n"
         . 'bitte bestätige deine Anmeldung zum Newsletter von ' . site_name() . ":\n\n"
-        . bs_nl_link('confirm', $s) . "\n\n"
+        . $link . "\n\n"
         . "Erst nach der Bestätigung bekommst du E-Mails von uns.\n"
         . "Wenn du dich nicht angemeldet hast, ignoriere diese E-Mail einfach. Dann passiert nichts.\n";
     return send_mail((string) $s['email'], 'Bitte bestätige deine Newsletter-Anmeldung bei ' . site_name(), $body);

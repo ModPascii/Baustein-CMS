@@ -44,6 +44,7 @@ require_once __DIR__ . '/hooks.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/totp.php';
 require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/mail-design.php';
 require_once __DIR__ . '/blocks.php';
 require_once __DIR__ . '/blocks-core.php';
 require_once __DIR__ . '/content.php';
