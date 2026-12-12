@@ -12,6 +12,22 @@ function e($v): string
     return htmlspecialchars((string) ($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * Bildzeichen von Baustein CMS: ein „B“ aus drei Bausteinen.
+ * Zeichnet nur die Steine in currentColor, die farbige Fläche kommt vom umgebenden Element.
+ */
+function cms_brand_mark(): string
+{
+    return '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 7h4.6v18H8zM14.2 7H18a3.6 3.6 0 0 1 3.6 3.6v1a3.6 3.6 0 0 1-3.6 3.6h-3.8zM14.2 16.8h5.2a4 4 0 0 1 4 4v.2a4 4 0 0 1-4 4h-5.2z"/></svg>';
+}
+
+/** Browser-Symbol (Favicon) von Baustein CMS als <link>, für Verwaltung und Anmeldung */
+function cms_brand_favicon(): string
+{
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#2453d6"/><path fill="#fff" d="M8 7h4.6v18H8zM14.2 7H18a3.6 3.6 0 0 1 3.6 3.6v1a3.6 3.6 0 0 1-3.6 3.6h-3.8zM14.2 16.8h5.2a4 4 0 0 1 4 4v.2a4 4 0 0 1-4 4h-5.2z"/></svg>';
+    return '<link rel="icon" href="data:image/svg+xml;base64,' . base64_encode($svg) . '">';
+}
+
 /** Ist die aktuelle Verbindung HTTPS? */
 function is_https(): bool
 {
