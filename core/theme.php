@@ -254,7 +254,7 @@ function admin_bar(): void
     }
     $edit = (string) page_info('edit_url');
     echo '<div class="bs-adminbar" role="navigation" aria-label="Verwaltung">'
-        . '<a href="' . e(admin_url()) . '" class="bs-ab-brand"><span class="bs-ab-logo">B</span> Dashboard</a>'
+        . '<a href="' . e(admin_url()) . '" class="bs-ab-brand"><span class="bs-ab-logo">' . cms_brand_mark() . '</span> Dashboard</a>'
         . ($edit !== '' ? '<a href="' . e($edit) . '">✎ Diese Seite bearbeiten</a>' : '')
         . '<a href="' . e(admin_url('edit', ['type' => 'page'])) . '">+ Neue Seite</a>'
         . '<span class="bs-ab-spacer"></span>'

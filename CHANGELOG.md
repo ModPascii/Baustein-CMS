@@ -1,5 +1,10 @@
 # Änderungen
 
+## Nächste Version
+
+**Neues Logo**
+- Baustein CMS hat ein neues Zeichen: ein „B“ aus drei Bausteinen. Du siehst es in der Verwaltung, auf der Anmeldeseite, in der Leiste oben auf deiner Website und bei der Installation. Auch der Browser-Tab der Verwaltung zeigt es jetzt als Symbol.
+
 ## 1.2.5
 
 **Mehr Sicherheit bei Updates**

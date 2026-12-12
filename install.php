@@ -382,6 +382,7 @@ body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 .wrap{max-width:640px;margin:48px auto;padding:0 20px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:24px}
 .logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#2563eb;color:#fff;font-size:20px}
+.logo svg{width:100%;height:100%;display:block}
 .card{background:#fff;border:1px solid #e4e6ec;border-radius:14px;padding:28px;margin-bottom:20px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 h1{font-size:24px;margin:0 0 6px}h2{font-size:16px;margin:0 0 14px}
 p{margin:0 0 14px;color:#4b5263}
@@ -409,7 +410,7 @@ code{background:#f1f2f6;padding:2px 6px;border-radius:5px;font-size:13px}
 </head>
 <body>
 <div class="wrap">
-  <div class="logo"><span>B</span> Baustein CMS</div>
+  <div class="logo"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M8 7h4.6v18H8zM14.2 7H18a3.6 3.6 0 0 1 3.6 3.6v1a3.6 3.6 0 0 1-3.6 3.6h-3.8zM14.2 16.8h5.2a4 4 0 0 1 4 4v.2a4 4 0 0 1-4 4h-5.2z"/></svg></span> Baustein CMS</div>
 
 <?php if ($installed && !$done): ?>
   <div class="card">

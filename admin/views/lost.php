@@ -25,6 +25,7 @@ if (is_post()) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<?= cms_brand_favicon() ?>
 <meta name="robots" content="noindex, nofollow">
 <title>Passwort vergessen ‹ <?= e(site_name()) ?></title>
 <?= admin_theme_script(true) ?>
@@ -32,7 +33,7 @@ if (is_post()) {
 </head>
 <body class="login-page">
   <main class="login-box">
-    <div class="login-brand"><span class="brand-logo">B</span><div><strong><?= e(site_name()) ?></strong><small>Passwort vergessen</small></div></div>
+    <div class="login-brand"><span class="brand-logo"><?= cms_brand_mark() ?></span><div><strong><?= e(site_name()) ?></strong><small>Passwort vergessen</small></div></div>
     <?php if ($error !== ''): ?><div class="notice notice-error" role="alert"><?= e($error) ?></div><?php endif; ?>
     <?php if ($sent): ?>
       <div class="card">
