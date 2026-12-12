@@ -67,12 +67,12 @@ if ($p === 'backup-auto') {
 }
 
 // Nach jeder Änderung im Verwaltungsbereich den Seiten-Cache leeren, damit Besucher sofort den neuen Stand sehen
-if (is_post()) {
+if (is_post() && $p !== 'presence') {
     register_shutdown_function('page_cache_clear');
 }
 
 $views = ['dashboard', 'content', 'edit', 'media', 'menus', 'design', 'plugins', 'users', 'settings', 'profile', 'preview', 'plugin',
-    'revisions', 'terms', 'messages', 'stats', 'system', 'sections', 'katalog'];
+    'revisions', 'terms', 'messages', 'stats', 'system', 'sections', 'katalog', 'presence'];
 if (!in_array($p, $views, true)) {
     $p = 'dashboard';
 }

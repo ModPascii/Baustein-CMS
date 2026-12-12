@@ -92,6 +92,14 @@
       if (saveBtn) saveBtn.classList.add('is-dirty');
     }
     schedulePreview();
+    notifyChange();
+  }
+
+  /* Andere Teile der Verwaltung (z. B. die Hinweise) erfahren so von Änderungen */
+  var changeTimer = null;
+  function notifyChange() {
+    clearTimeout(changeTimer);
+    changeTimer = setTimeout(function () { document.dispatchEvent(new CustomEvent('bs-editor-change')); }, 300);
   }
 
   /* Rendern -------------------------------------------------------------------- */
@@ -300,7 +308,7 @@
   }
 
   function fieldUI(f, data, onChange) {
-    var box = h('div', { class: 'bs-field bs-field-' + f.type + (f.half ? ' is-half' : '') });
+    var box = h('div', { class: 'bs-field bs-field-' + f.type + (f.half ? ' is-half' : ''), 'data-field': f.name });
     if (f.label && f.type !== 'checkbox' && f.type !== 'columns') box.appendChild(h('label', { text: f.label }));
     var val = data[f.name];
     function set(v) { data[f.name] = v; onChange(f); }
@@ -659,14 +667,28 @@
     });
   }
 
-  function focusBlock(id) {
+  function focusBlock(id, fieldName) {
     var card = root.querySelector('[data-id="' + id + '"]');
     if (!card) return;
     collapsed.delete(id);
     card.classList.remove('is-collapsed');
+    var p = card.parentElement ? card.parentElement.closest('.bs-block.is-collapsed') : null;
+    while (p) {
+      collapsed.delete(p.getAttribute('data-id'));
+      p.classList.remove('is-collapsed');
+      p = p.parentElement ? p.parentElement.closest('.bs-block.is-collapsed') : null;
+    }
     var r = card.getBoundingClientRect();
     if (r.top < 70 || r.bottom > window.innerHeight) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    var field = card.querySelector('.bs-block-body input:not([type=hidden]):not([type=checkbox]), .bs-block-body textarea, .bs-block-body [contenteditable]');
+    var sel = 'input:not([type=hidden]):not([type=checkbox]), textarea, [contenteditable], button';
+    var body = card.querySelector('.bs-block-body');
+    var field = fieldName && body ? body.querySelector('[data-field="' + fieldName + '"]') : null;
+    field = field ? field.querySelector(sel) : null;
+    if (field) {
+      card.classList.add('is-flash');
+      setTimeout(function () { card.classList.remove('is-flash'); }, 1200);
+    }
+    if (!field) field = card.querySelector('.bs-block-body input:not([type=hidden]):not([type=checkbox]), .bs-block-body textarea, .bs-block-body [contenteditable]');
     if (field) setTimeout(function () { field.focus({ preventScroll: true }); }, 50);
   }
 
@@ -823,6 +845,13 @@
   var dl = h('datalist', { id: 'bs-links' });
   (CFG.links || []).forEach(function (l) { dl.appendChild(h('option', { value: l[0], label: l[1] }, [l[1]])); });
   document.body.appendChild(dl);
+
+  /* Für die Hinweise neben dem Editor */
+  window.BSEditor = {
+    doc: function () { return doc; },
+    types: TYPES,
+    focusBlock: focusBlock
+  };
 
   renderAll();
   if (!CFG.postId) titleInput.focus();

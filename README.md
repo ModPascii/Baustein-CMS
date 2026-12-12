@@ -14,6 +14,9 @@ Ein schlankes, kostenloses Content-Management-System zum Selbsthosten. Es funkti
 - **Versionsverlauf:** Jede Speicherung wird gesichert. Du kannst Versionen vergleichen und eine ältere wiederherstellen.
 - **Papierkorb:** Gelöschtes lässt sich 30 Tage lang zurückholen.
 - **Live-Vorschau** direkt im Editor, Speichern mit `Strg + S`
+- **Hinweise im Editor:** Rechts steht, was noch fehlt, z. B. ein Bild ohne Beschreibung oder ein zu langer Titel.
+- **Mehrere Personen:** Öffnet jemand eine Seite, die gerade eine andere Person bearbeitet, steht oben „Anna bearbeitet diese Seite gerade“.
+- **Startvorlagen** bei der Installation: Bäckerei oder Café, Handwerksbetrieb, Verein, allgemeine Beispielseiten oder leer
 
 **Website**
 - **Kontaktformular** mit Spamschutz ohne Captcha. Nachrichten kommen per E-Mail und landen zusätzlich unter „Nachrichten“.
@@ -59,6 +62,8 @@ Ohne `zip` funktionieren Backups und ZIP-Uploads nicht. Ohne `gd` werden Bilder 
 3. **Formular ausfüllen:** Gib den Namen der Website und einen Administrator-Zugang an. Trag deine E-Mail-Adresse ein: Dorthin gehen Kontaktanfragen und Links zum Zurücksetzen des Passworts. Wähle als Datenbank
    - **SQLite**, wenn du nichts weiter einrichten willst (empfohlen für kleine und mittlere Websites), oder
    - **MySQL/MariaDB**, wenn dein Hoster eine Datenbank bereitstellt. Die Zugangsdaten findest du im Kundenbereich deines Hosters.
+
+   Unter **Womit soll deine Website starten?** wählst du eine Startvorlage: **Bäckerei oder Café**, **Handwerksbetrieb**, **Verein**, allgemeine **Beispielseiten** oder eine **leere Website**. Die Vorlagen legen passende Seiten mit Beispieltexten, Kontaktformular, Menü, Impressum und Datenschutz an und setzen eine passende Farbe. Alles lässt sich danach ändern oder löschen.
 4. **Fertig:** Die Verwaltung erreichst du unter `https://deine-domain.de/admin/`.
 5. **Plugins (optional):** Das Paket enthält keine Plugins. Unter **Plugin-Katalog** installierst du die, die du brauchst, mit einem Klick.
 5. Lösche danach zur Sicherheit die Datei `install.php` vom Server. Solange `config.php` existiert, ist sie zwar ohnehin gesperrt. Spätere Updates spielen sie nicht wieder auf.
@@ -188,6 +193,23 @@ Ein Abschnitt ist eine Gruppe von Blöcken, die du auf vielen Seiten einbaust, z
 - **Neu anlegen:** im Editor bei einem Block auf ☆ klicken („Als wiederverwendbaren Abschnitt speichern“) oder unter *Abschnitte → Neuer Abschnitt*.
 - **Einbauen:** Block **Gespeicherter Abschnitt** einfügen und den Abschnitt auswählen.
 - **Einzeln anpassen:** Mit „Hier lösen“ werden die Blöcke auf dieser einen Seite zu normalen Blöcken. Der Abschnitt selbst bleibt unverändert.
+
+### Hinweise im Editor
+
+Rechts im Editor steht unter **Hinweise**, was du noch verbessern kannst. Die Liste aktualisiert sich beim Schreiben. Ein Klick auf „Zeigen“ springt zur passenden Stelle.
+
+- Ein Bild hat keine Beschreibung (Alternativtext). Die Beschreibung hilft blinden Menschen und bei Google. Trägst du sie in der Mediathek nach, übernehmen alle Seiten sie automatisch, in denen das Bild noch keine Beschreibung hat.
+- Der Titel fehlt oder ist länger als etwa 60 Zeichen (Google schneidet ihn dann ab).
+- Die Beschreibung für Suchmaschinen fehlt oder ist länger als etwa 160 Zeichen.
+- Ein Button hat keinen Link, eine Überschrift oder ein Textblock ist leer, ein Beitrag hat kein Beitragsbild.
+
+Es sind nur Tipps. Speichern geht immer.
+
+### Mehrere Personen bearbeiten gleichzeitig
+
+Öffnet jemand eine Seite, einen Beitrag oder einen Abschnitt, den gerade eine andere Person im Editor offen hat, steht oben ein Hinweis wie **„Anna bearbeitet diese Seite gerade“**. Der Hinweis aktualisiert sich alle 30 Sekunden und verschwindet, wenn Anna den Editor schließt.
+
+Speichert die andere Person, während du noch arbeitest, erscheint zusätzlich ein Hinweis mit dem Knopf **Neu laden**. Speicherst du trotzdem, gilt deine Fassung. Die Fassung der anderen Person findest du dann unter **Versionen**.
 
 ### Versionsverlauf
 

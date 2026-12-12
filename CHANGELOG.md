@@ -1,5 +1,18 @@
 # Änderungen
 
+## 1.2.7
+
+**Startvorlagen bei der Installation**
+- Bei einer neuen Installation wählst du jetzt, womit deine Website startet: **Bäckerei oder Café**, **Handwerksbetrieb**, **Verein**, allgemeine **Beispielseiten** oder eine **leere Website**. Die Vorlagen bringen passende Seiten, Beispieltexte, ein Kontaktformular, das Menü und eine passende Farbe mit.
+
+**Hinweise im Editor**
+- Rechts im Editor steht jetzt unter **Hinweise**, was noch fehlt: zum Beispiel ein Bild ohne Beschreibung, ein zu langer Titel, ein Button ohne Link oder eine fehlende Beschreibung für Google. Mit „Zeigen“ springst du direkt an die richtige Stelle.
+- Trägst du in der Mediathek eine Bildbeschreibung nach, übernehmen alle Seiten sie automatisch, in denen das Bild noch keine hatte.
+
+**Mehrere Personen bearbeiten gleichzeitig**
+- Öffnest du eine Seite, die gerade jemand anderes bearbeitet, steht oben zum Beispiel „Anna bearbeitet diese Seite gerade“. So überschreibt ihr euch nicht aus Versehen.
+- Speichert die andere Person, während du noch arbeitest, bekommst du sofort einen Hinweis. Ihre Fassung bleibt unter „Versionen“ erhalten.
+
 ## 1.2.6
 
 **Neues Logo**

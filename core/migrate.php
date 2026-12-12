@@ -7,7 +7,7 @@
  */
 defined('CMS') or exit;
 
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 /** Prüfen, ob die Datenbank aktuell ist, und sie bei Bedarf aktualisieren */
 function maybe_migrate(): void
@@ -29,6 +29,9 @@ function run_migrations(int $from): void
     }
     if ($from < 4) {
         migrate_to_4();
+    }
+    if ($from < 5) {
+        migrate_to_5();
     }
     q('DELETE FROM {settings} WHERE name = ?', ['db_version']);
     q('INSERT INTO {settings} (name, val) VALUES (?, ?)', ['db_version', (string) DB_VERSION]);
@@ -190,5 +193,19 @@ function migrate_to_4(): void
         . ' first_seen ' . ($my ? 'DATETIME' : 'TEXT') . ' NOT NULL,'
         . ' last_seen ' . ($my ? 'DATETIME' : 'TEXT') . ' NOT NULL,'
         . ' UNIQUE (path)'
+        . ($my ? ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ')')));
+}
+
+/** Version 5: Wer bearbeitet gerade welche Seite (für den Hinweis „Anna bearbeitet diese Seite gerade“) */
+function migrate_to_5(): void
+{
+    $my = db_driver() === 'mysql';
+    $int = $my ? 'INT UNSIGNED' : 'INTEGER';
+    db()->exec(sql('CREATE TABLE IF NOT EXISTS {edit_presence} ('
+        . ' post_id ' . $int . ' NOT NULL,'
+        . ' user_id ' . $int . ' NOT NULL,'
+        . ' token ' . ($my ? 'VARCHAR(32)' : 'TEXT') . " NOT NULL DEFAULT '',"
+        . ' seen_at ' . ($my ? 'DATETIME' : 'TEXT') . ' NOT NULL,'
+        . ' PRIMARY KEY (post_id, user_id, token)'
         . ($my ? ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ')')));
 }

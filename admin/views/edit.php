@@ -4,6 +4,7 @@
  */
 defined('CMS') or exit;
 require_cap('edit_content');
+require_once CMS_ROOT . '/core/presence.php';
 
 $id = (int) ($_GET['id'] ?? 0);
 $post = $id ? get_post_by_id($id) : null;
@@ -100,6 +101,19 @@ if (is_post()) {
         }
     }
 
+    // Hat inzwischen jemand anderes gespeichert? Dann nach dem Speichern darauf hinweisen.
+    [$what, $it] = ['post' => ['diesen Beitrag', 'ihn'], 'section' => ['diesen Abschnitt', 'ihn']][$type] ?? ['diese Seite', 'sie'];
+    $conflict = '';
+    $loadedAt = (string) ($_POST['loaded_at'] ?? '');
+    if ($post && $loadedAt !== '' && (string) $post['updated_at'] !== $loadedAt) {
+        $by = presence_last_editor($id);
+        if (!$by || $type === 'section') {
+            $conflict = 'Jemand hat ' . $what . ' gespeichert, während du ' . $it . ' bearbeitet hast. Deine Fassung ist jetzt die aktuelle.';
+        } else $conflict = $by['id'] !== (int) current_user()['id']
+            ? $by['name'] . ' hatte ' . $what . ' gespeichert, während du ' . $it . ' bearbeitet hast. Deine Fassung ist jetzt die aktuelle. Die Fassung von ' . $by['name'] . ' findest du unter „Versionen“.'
+            : 'Du hattest ' . $what . ' in einem anderen Fenster gespeichert, während du ' . $it . ' hier bearbeitet hast. Diese Fassung ist jetzt die aktuelle. Die andere findest du unter „Versionen“.';
+    }
+
     if ($post) {
         // Vor der ersten Änderung den ursprünglichen Stand als Version sichern
         if (!$isSection && count_revisions($id) === 0) {
@@ -165,6 +179,9 @@ if (is_post()) {
         $msg .= ' Die alte Adresse leitet automatisch auf die neue weiter.';
     }
     flash('success', $msg);
+    if ($conflict !== '') {
+        flash('warning', $conflict);
+    }
     redirect(admin_url('edit', ['id' => $id]));
 }
 
@@ -206,6 +223,16 @@ if ($type === 'page') {
     }
 }
 
+// Wer hat diese Seite sonst noch offen? (Hinweis oben, wird alle 30 Sekunden aktualisiert)
+$presenceToken = bin2hex(random_bytes(8));
+$presenceMsg = '';
+if ($post) {
+    $uid = (int) current_user()['id'];
+    presence_ping((int) $post['id'], $uid, $presenceToken);
+    $presenceMsg = presence_message(presence_others((int) $post['id'], $uid, $presenceToken),
+        ['post' => 'diesen Beitrag', 'section' => 'diesen Abschnitt'][$type] ?? 'diese Seite');
+}
+
 $editorCfg = [
     'blockTypes' => block_types_for_editor(),
     'categories' => block_categories(),
@@ -216,9 +243,20 @@ $editorCfg = [
     'postId' => (int) $p['id'],
     'type' => $type,
     'isAdmin' => $isAdmin,
+    'presence' => $post ? [
+        'url' => admin_url('presence'),
+        'token' => $presenceToken,
+        'loaded' => (string) $post['updated_at'],
+        'interval' => PRESENCE_INTERVAL,
+    ] : null,
 ];
 
 $GLOBALS['ADMIN_SCRIPTS'][] = base_path() . '/admin/assets/editor.js?v=' . CMS_VERSION . '-' . @filemtime(__DIR__ . '/../assets/editor.js');
+$GLOBALS['ADMIN_SCRIPTS'][] = base_path() . '/admin/assets/editor-hints.js?v=' . CMS_VERSION . '-' . @filemtime(__DIR__ . '/../assets/editor-hints.js');
+
+$hintsPanel = '<section class="panel" id="hints-panel"><h3>Hinweise <span class="hint-count" id="editor-hints-count" hidden></span></h3>'
+    . '<div id="editor-hints" aria-live="polite"></div>'
+    . '<small class="muted">Nur Tipps. Speichern geht trotzdem.</small></section>';
 
 $navKey = ['post' => 'posts', 'section' => 'sections'][$type] ?? 'pages';
 admin_header($isNew ? $T['new'] : $T['singular'] . ' bearbeiten', $navKey, ['body_class' => 'is-editor']);
@@ -226,6 +264,7 @@ admin_header($isNew ? $T['new'] : $T['singular'] . ' bearbeiten', $navKey, ['bod
 <form method="post" id="edit-form" class="editor-layout" autocomplete="off">
   <?= csrf_field() ?>
   <input type="hidden" name="content" id="content-input" value="">
+  <?php if ($post): ?><input type="hidden" name="loaded_at" value="<?= e((string) $post['updated_at']) ?>"><?php endif; ?>
 
   <div class="editor-main">
     <div class="editor-head">
@@ -237,6 +276,13 @@ admin_header($isNew ? $T['new'] : $T['singular'] . ' bearbeiten', $navKey, ['bod
         <?php endif; ?>
         <button type="submit" class="btn btn-primary btn-sm" id="save-btn">Speichern</button>
       </div>
+    </div>
+    <div class="notice notice-warning presence-note" id="presence-note" role="status"<?= $presenceMsg === '' ? ' hidden' : '' ?>>
+      <span class="presence-icon" aria-hidden="true">👤</span> <span class="presence-text"><?= e($presenceMsg) ?></span>
+    </div>
+    <div class="notice notice-warning presence-note" id="presence-changed" role="status" hidden>
+      <span class="presence-icon" aria-hidden="true">⚠</span> <span class="presence-text"></span>
+      <a class="btn btn-secondary btn-sm" href="<?= e($post ? admin_url('edit', ['id' => $post['id']]) : '#') ?>">Neu laden</a>
     </div>
     <input type="text" name="title" id="title-input" class="title-input" value="<?= e($p['title']) ?>" placeholder="<?= $isSection ? 'Name des Abschnitts (nur intern sichtbar)' : 'Titel eingeben' ?>" aria-label="Titel">
     <div id="bs-editor" class="bs-editor" aria-label="Inhalt"></div>
@@ -262,6 +308,7 @@ admin_header($isNew ? $T['new'] : $T['singular'] . ' bearbeiten', $navKey, ['bod
         <button type="submit" class="btn btn-primary btn-block">Speichern</button>
         <p class="muted small kbd-hint">Tipp: <kbd>Strg</kbd> + <kbd>S</kbd> speichert.</p>
       </section>
+      <?= $hintsPanel ?>
     <?php else: ?>
     <section class="panel">
       <h3>Veröffentlichen</h3>
@@ -284,6 +331,8 @@ admin_header($isNew ? $T['new'] : $T['singular'] . ' bearbeiten', $navKey, ['bod
       <button type="submit" class="btn btn-primary btn-block">Speichern</button>
       <p class="muted small kbd-hint">Tipp: <kbd>Strg</kbd> + <kbd>S</kbd> speichert.</p>
     </section>
+
+    <?= $hintsPanel ?>
 
     <section class="panel">
       <h3>Adresse</h3>
