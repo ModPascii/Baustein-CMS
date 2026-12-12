@@ -102,7 +102,7 @@ Ohne diese Regeln läuft das CMS trotzdem. Die Adressen sehen dann aber so aus: 
 | **Plugins** | Installierte Plugins aktivieren, deaktivieren und aktualisieren, eigene als ZIP hochladen |
 | **Plugin-Katalog** | Offizielle Plugins mit einem Klick installieren |
 | **Benutzer** | Weitere Personen einladen (Administrator oder Redakteur) |
-| **Einstellungen** | *Allgemein* (Startseite, Blog, Cache, Statistik), *E-Mail* und *Weiterleitungen* (mit Liste „Seite nicht gefunden“) |
+| **Einstellungen** | *Allgemein* (Startseite, Blog, Cache, Statistik), *E-Mail*, *E-Mail-Gestaltung* und *Weiterleitungen* (mit Liste „Seite nicht gefunden“) |
 | **Backup & Update** | Backups erstellen und herunterladen, automatische Backups, Updates einspielen, Server-Infos |
 | **Mein Profil** | Name, Passwort, Darstellung (hell/dunkel) und Zwei-Faktor-Anmeldung |
 
@@ -120,6 +120,16 @@ Füge auf einer Seite den Block **Kontaktformular** ein. Wahlweise fragt er Tele
 - **Jede Nachricht wird gespeichert** und erscheint unter *Nachrichten*, auch wenn der E-Mail-Versand einmal nicht klappt.
 - **E-Mail-Versand einrichten:** *Einstellungen → E-Mail*. Ohne weitere Angaben nutzt das CMS die PHP-Funktion `mail()` des Servers. Zuverlässiger ist **SMTP**: Trag dort Server, Port, Verschlüsselung, Benutzer und Passwort deines E-Mail-Postfachs ein. Die Werte findest du bei deinem E-Mail-Anbieter, meist Port 587 mit TLS oder Port 465 mit SSL. Mit „Speichern und Test-E-Mail senden“ prüfst du die Einstellungen sofort.
 - Schlägt ein Versand fehl, zeigt die Übersicht einen Hinweis mit der Fehlermeldung an.
+
+### E-Mail-Gestaltung
+
+Unter *Einstellungen → E-Mail-Gestaltung* bestimmst du, wie die E-Mails deiner Website aussehen. Das gilt für alle E-Mails: Kontaktformular, Formulare, Newsletter, Terminbuchung, Passwort vergessen und mehr.
+
+- **Aussehen:** Logo (das Logo aus *Design*, ein eigenes Bild oder nur der Name der Website), Farbe für Linie, Knöpfe und Links, Schrift und eine Fußzeile, z. B. mit Adresse oder Öffnungszeiten. Ein SVG-Logo zeigen viele E-Mail-Programme nicht an. Nimm dafür besser PNG oder JPG.
+- **Texte:** Für jede E-Mail änderst du Betreff und Text. Wörter in geschweiften Klammern wie `{name}` oder `{link}` sind Platzhalter. Dort stehen beim Versand die echten Angaben. Ein Klick auf einen Platzhalter fügt ihn ein. „Standardtext“ holt den ursprünglichen Text zurück.
+- **Vorschau und Test-E-Mail:** Rechts siehst du sofort, wie die E-Mail aussieht. „Test-E-Mail an mich“ schickt sie mit Beispielangaben an deine eigene Adresse.
+- Ausgeschaltet („Gestaltete E-Mails verschicken“) gehen alle E-Mails als reiner Text hinaus. E-Mail-Programme ohne Gestaltung bekommen immer auch den reinen Text.
+- Plugins können eigene E-Mails dort anmelden (Filter `mail_templates`, Beispiel in `core/mail-design.php`).
 
 ### Passwort vergessen
 

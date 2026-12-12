@@ -5,7 +5,8 @@
 defined('CMS') or exit;
 require_cap('manage_settings');
 
-$tabs = ['general' => 'Allgemein', 'mail' => 'E-Mail', 'redirects' => 'Weiterleitungen'];
+$tabs = ['general' => 'Allgemein', 'mail' => 'E-Mail', 'mail_design' => 'E-Mail-Gestaltung', 'redirects' => 'Weiterleitungen'];
+require_once __DIR__ . '/../inc/mail-design-tab.php';
 $tab = (string) ($_GET['tab'] ?? 'general');
 if (!isset($tabs[$tab])) {
     $tab = 'general';
@@ -17,6 +18,10 @@ $errors = [];
 if (is_post()) {
     csrf_check();
     $action = (string) ($_POST['action'] ?? 'save');
+
+    if ($tab === 'mail_design') {
+        mail_design_tab_post($tabUrl);
+    }
 
     if ($tab === 'general') {
         if ($action === 'clear_cache') {
@@ -243,6 +248,7 @@ admin_header('Einstellungen', 'settings');
     </div>
   </div>
   <p class="muted small">Tipp: Nimm eine Adresse deiner eigenen Domain. E-Mails von fremden Adressen landen oft im Spam.</p>
+  <p class="muted small">Logo, Farbe und Texte der E-Mails stellst du unter <a href="<?= e($tabUrl('mail_design')) ?>">E-Mail-Gestaltung</a> ein.</p>
 
   <h2 class="card-title">Postausgangsserver (SMTP)</h2>
   <p class="muted small">Optional, aber empfohlen: Mit den SMTP-Daten deines E-Mail-Postfachs (findest du beim Hoster bzw. E-Mail-Anbieter) kommen E-Mails viel zuverlässiger an. Leer lassen = Versand über den Webserver (PHP <code>mail()</code>).</p>
@@ -282,6 +288,10 @@ admin_header('Einstellungen', 'settings');
     <button class="btn btn-secondary" name="action" value="test">Speichern und Test-E-Mail senden</button>
   </div>
 </form>
+
+<?php elseif ($tab === 'mail_design'):
+    mail_design_tab_render();
+    ?>
 
 <?php else:
     $redirects = q_all('SELECT * FROM {redirects} ORDER BY created_at DESC, id DESC');

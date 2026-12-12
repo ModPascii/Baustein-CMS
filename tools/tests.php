@@ -318,6 +318,48 @@ if (class_exists('ZipArchive')) {
     rrmdir(CMS_ROOT);
 }
 
+/* E-Mail-Gestaltung --------------------------------------------------------------- */
+function site_name(): string
+{
+    return 'Bäckerei <Sonne>';
+}
+function apply_filters(string $h, $v)
+{
+    return $v;
+}
+function valid_color(?string $c, string $fallback): string
+{
+    return preg_match('/^#[0-9a-f]{6}$/i', trim((string) $c)) ? trim((string) $c) : $fallback;
+}
+function url(string $r = ''): string
+{
+    return '/';
+}
+function absolute_url(string $p = ''): string
+{
+    return 'https://example.com' . $p;
+}
+require $root . '/core/mail-design.php';
+check('Platzhalter werden ersetzt', mail_fill('Hallo {name}, {x}', ['name' => 'Anna']) === 'Hallo Anna, {x}');
+check('leerer Name: „Hallo,“', mail_fill('Hallo {name},', ['name' => '']) === 'Hallo,');
+check('leerer Platzhalter allein in einer Zeile fällt weg', mail_fill("A\n\n{nachricht}\n\nB", ['nachricht' => '']) === "A\n\nB");
+[$ms, $mb] = mail_template('passwort', ['name' => 'Anna', 'benutzername' => 'anna', 'link' => 'https://x.test/r']);
+check('Vorlage Passwort mit Link', $ms === 'Neues Passwort für Bäckerei <Sonne>' && strpos($mb, "https://x.test/r") !== false && strpos($mb, 'Hallo Anna,') === 0);
+$GLOBALS['TEST_SETTINGS']['mail_tpl_passwort'] = json_encode(['subject' => 'Hi {name}', 'body' => 'ohne Link']);
+[$ms, $mb] = mail_template('passwort', ['name' => 'Anna', 'benutzername' => 'anna', 'link' => 'https://x.test/r']);
+check('eigener Betreff wird benutzt', $ms === 'Hi Anna');
+check('eigener Text ohne Pflicht-Link fällt auf den Standard zurück', strpos($mb, 'https://x.test/r') !== false);
+unset($GLOBALS['TEST_SETTINGS']['mail_tpl_passwort']);
+$h = mail_text_to_html("Hallo <b>,\n\nKlick:\nhttps://x.test/a?b=1&c=2\n\n-- \nFuß", '#ff0000');
+check('HTML: Text wird maskiert', strpos($h, '&lt;b&gt;') !== false && strpos($h, '<b>') === false);
+check('HTML: Link allein in der Zeile wird zum Knopf', strpos($h, 'Link öffnen') !== false && strpos($h, 'href="https://x.test/a?b=1&amp;c=2"') !== false);
+check('HTML: Signatur klein darunter', strpos($h, 'font-size:13px') !== false && strpos($h, 'Fuß') !== false);
+$full = mail_render_html('Betreff', 'Text', mail_design(['color' => '#00aa00', 'logo_mode' => 'name']));
+check('HTML: Farbe und Name der Website (maskiert)', strpos($full, '#00aa00') !== false && strpos($full, 'Bäckerei &lt;Sonne&gt;') !== false);
+check('HTML: ungültige Farbe fällt zurück', mail_design(['color' => 'red;x'])['color'] === '#2563eb');
+check('HTML: SVG-Logo wird in E-Mails nicht benutzt', mail_logo_url(mail_design(['logo_mode' => 'own', 'logo' => 'uploads/logo.svg'])) === '');
+check('Kontrastfarbe auf hell/dunkel', mail_contrast_color('#ffee00') === '#111111' && mail_contrast_color('#1e3a8a') === '#ffffff');
+
 check('Bootstrap enthält einen gültigen öffentlichen Schlüssel', preg_match("/define\\('CMS_PLUGIN_KEY',\\s*'([^']+)'\\)/", (string) file_get_contents($root . '/core/bootstrap.php'), $km) === 1 && strlen((string) base64_decode($km[1], true)) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES);
 
 echo "$ok Tests bestanden, $fail fehlgeschlagen\n";

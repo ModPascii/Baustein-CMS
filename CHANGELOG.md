@@ -1,5 +1,13 @@
 # Änderungen
 
+## Nächste Version
+
+**Schöne E-Mails**
+- Neu unter *Einstellungen → E-Mail-Gestaltung*: Alle E-Mails deiner Website bekommen dein Logo, deine Farbe, eine Schrift und eine Fußzeile, z. B. mit Adresse oder Öffnungszeiten. Links werden zu gut sichtbaren Knöpfen.
+- Betreff und Text jeder E-Mail kannst du selbst ändern: Passwort vergessen, Kontaktformular, Formulare, Newsletter-Bestätigung und alle E-Mails der Terminbuchung. Platzhalter wie `{name}` setzen die echten Angaben ein.
+- Rechts siehst du sofort eine Vorschau. Mit „Test-E-Mail an mich“ prüfst du das Ergebnis im eigenen Postfach.
+- E-Mail-Programme ohne Gestaltung bekommen weiter den reinen Text. Wer das nicht möchte, schaltet die Gestaltung mit einem Klick aus.
+
 ## 1.2.5
 
 **Mehr Sicherheit bei Updates**

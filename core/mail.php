@@ -63,9 +63,14 @@ function mail_address(string $email, string $name = ''): string
 }
 
 /**
- * E-Mail (reiner Text) senden.
+ * E-Mail senden. Der Text ist reiner Text. Ist unter Einstellungen → E-Mail-Gestaltung
+ * „Gestaltete E-Mails“ an, wird zusätzlich eine HTML-Fassung mit Logo, Farbe und Fußzeile
+ * mitgeschickt. E-Mail-Programme ohne HTML zeigen weiter den reinen Text.
  *
- * @param array $opt reply_to, reply_name
+ * @param array $opt reply_to, reply_name,
+ *                   headers (z. B. List-Unsubscribe),
+ *                   html (false = nur reiner Text),
+ *                   design (Werte für mail_design(), z. B. für eine Testmail mit noch nicht gespeichertem Aussehen)
  * @return true|string  true oder eine Fehlermeldung
  */
 function send_mail(string $to, string $subject, string $body, array $opt = [])
@@ -90,8 +95,26 @@ function send_mail(string $to, string $subject, string $body, array $opt = [])
     if (!empty($opt['reply_to']) && filter_var($opt['reply_to'], FILTER_VALIDATE_EMAIL)) {
         $headers['Reply-To'] = mail_address((string) $opt['reply_to'], (string) ($opt['reply_name'] ?? ''));
     }
+    foreach ((array) ($opt['headers'] ?? []) as $k => $v) {
+        if (in_array($k, ['List-Unsubscribe', 'List-Unsubscribe-Post', 'Auto-Submitted', 'Precedence'], true) && mail_header_clean((string) $v) !== '') {
+            $headers[$k] = mail_header_clean((string) $v);
+        }
+    }
     $body = str_replace(["\r\n", "\r"], "\n", $body);
-    $encoded = rtrim(chunk_split(base64_encode(str_replace("\n", "\r\n", $body)), 76, "\r\n"));
+    $b64 = fn (string $s) => rtrim(chunk_split(base64_encode(str_replace("\n", "\r\n", $s)), 76, "\r\n"));
+    $design = function_exists('mail_design') ? mail_design((array) ($opt['design'] ?? [])) : ['html' => false];
+    if ($design['html'] && ($opt['html'] ?? true) !== false) {
+        $boundary = 'bs-' . bin2hex(random_bytes(12));
+        $headers['Content-Type'] = 'multipart/alternative; boundary="' . $boundary . '"';
+        unset($headers['Content-Transfer-Encoding']);
+        $html = str_replace("\r\n", "\n", mail_render_html($subject, $body, $design));
+        $encoded = "This is a multi-part message in MIME format.\r\n\r\n"
+            . '--' . $boundary . "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . $b64($body) . "\r\n"
+            . '--' . $boundary . "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . $b64($html) . "\r\n"
+            . '--' . $boundary . '--';
+    } else {
+        $encoded = $b64($body);
+    }
     $subjectEnc = mail_encode_header($subject);
 
     if (trim((string) setting('smtp_host', '')) !== '') {
