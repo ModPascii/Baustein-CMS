@@ -29,6 +29,7 @@ if ($user && is_post()) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<?= cms_brand_favicon() ?>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Neues Passwort ‹ <?= e(site_name()) ?></title>
@@ -37,7 +38,7 @@ if ($user && is_post()) {
 </head>
 <body class="login-page">
   <main class="login-box">
-    <div class="login-brand"><span class="brand-logo">B</span><div><strong><?= e(site_name()) ?></strong><small>Neues Passwort</small></div></div>
+    <div class="login-brand"><span class="brand-logo"><?= cms_brand_mark() ?></span><div><strong><?= e(site_name()) ?></strong><small>Neues Passwort</small></div></div>
     <?php if (!$user): ?>
       <div class="card">
         <h2 class="login-step">Link ungültig</h2>

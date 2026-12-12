@@ -135,6 +135,7 @@ function admin_header(string $title, string $active = '', array $opts = []): voi
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<?= cms_brand_favicon() ?>
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($title) ?> ‹ <?= e(site_name()) ?> – Baustein CMS</title>
 <?= admin_theme_script() ?>
@@ -144,7 +145,7 @@ function admin_header(string $title, string $active = '', array $opts = []): voi
 <body class="admin <?= e($bodyClass) ?>">
 <div class="app">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="<?= e(admin_url()) ?>"><span class="brand-logo">B</span><span class="brand-text"><strong><?= e(site_name()) ?></strong><small>Baustein CMS</small></span></a>
+    <a class="brand" href="<?= e(admin_url()) ?>"><span class="brand-logo"><?= cms_brand_mark() ?></span><span class="brand-text"><strong><?= e(site_name()) ?></strong><small>Baustein CMS</small></span></a>
     <nav class="nav">
       <?php
       $group = '';

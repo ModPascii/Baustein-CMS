@@ -48,6 +48,7 @@ $flashes = take_flashes();
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<?= cms_brand_favicon() ?>
 <meta name="robots" content="noindex, nofollow">
 <title>Anmelden ‹ <?= e(site_name()) ?></title>
 <?= admin_theme_script(true) ?>
@@ -55,7 +56,7 @@ $flashes = take_flashes();
 </head>
 <body class="login-page">
   <main class="login-box">
-    <div class="login-brand"><span class="brand-logo">B</span><div><strong><?= e(site_name()) ?></strong><small>Verwaltung</small></div></div>
+    <div class="login-brand"><span class="brand-logo"><?= cms_brand_mark() ?></span><div><strong><?= e(site_name()) ?></strong><small>Verwaltung</small></div></div>
     <?php foreach ($flashes as $f): ?>
       <div class="notice notice-<?= e($f['type']) ?>"><?= e($f['msg']) ?></div>
     <?php endforeach; ?>

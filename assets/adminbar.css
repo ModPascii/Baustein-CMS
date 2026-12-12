@@ -8,6 +8,7 @@
 .bs-adminbar a:hover { background: rgba(255,255,255,.08); color: #fff; }
 .bs-ab-brand { display: flex; align-items: center; gap: 7px; font-weight: 700; color: #fff !important; }
 .bs-ab-logo { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: #2563eb; color: #fff; font-size: 12px; font-weight: 800; }
+.bs-ab-logo svg { width: 100%; height: 100%; display: block; }
 .bs-ab-spacer { flex: 1; }
 .bs-ab-user { opacity: .7; padding: 0 6px; }
 body.has-adminbar { padding-top: 36px; }

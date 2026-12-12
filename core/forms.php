@@ -242,17 +242,22 @@ function handle_form_post(): void
     $recipient = trim((string) bd($d, 'recipient'));
     $to = filter_var($recipient, FILTER_VALIDATE_EMAIL) ? $recipient : site_contact_email();
     if ($to !== '') {
-        $body = 'Neue Nachricht über ' . site_name() . "\n\n";
+        $fields = '';
         foreach ($data as $label => $value) {
             if ($label === 'Nachricht') {
-                $body .= "\nNachricht:\n" . $value . "\n\n";
+                $fields .= "\nNachricht:\n" . $value . "\n\n";
             } else {
-                $body .= $label . ': ' . $value . "\n";
+                $fields .= $label . ': ' . $value . "\n";
             }
         }
-        $body .= "\n-- \nGesendet am " . format_date(now(), true) . ". Du kannst direkt auf diese E-Mail antworten.\n"
-            . 'Alle Nachrichten: ' . trusted_absolute_url(admin_url('messages')) . "\n";
-        $subject = (trim((string) bd($d, 'subject')) ?: 'Neue Nachricht über die Website') . ($v['subject'] !== '' ? ': ' . $v['subject'] : '');
+        [$subject, $body] = mail_template('kontakt', [
+            'betreff' => (trim((string) bd($d, 'subject')) ?: 'Neue Nachricht über die Website') . ($v['subject'] !== '' ? ': ' . $v['subject'] : ''),
+            'name' => $v['name'],
+            'email' => $v['email'],
+            'felder' => trim($fields),
+            'datum' => format_date(now(), true),
+            'link' => trusted_absolute_url(admin_url('messages')),
+        ]);
         send_mail($to, $subject, $body, ['reply_to' => $v['email'], 'reply_name' => $v['name']]);
     }
     do_action('contact_form_sent', $msgId, $data);
