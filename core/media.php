@@ -623,6 +623,44 @@ function media_update_dimensions(string $rel, int $w, int $h): void
     }
 }
 
+/**
+ * Neuen Alternativtext aus der Mediathek in die Inhalte übernehmen.
+ * Geändert werden nur Bilder, die bisher keinen oder den alten Text der Mediathek hatten.
+ * Ein eigener Text, der im Block eingetragen wurde, bleibt erhalten.
+ */
+function media_update_alt(string $rel, string $oldAlt, string $newAlt): void
+{
+    $walk = function ($v, bool &$changed) use (&$walk, $rel, $oldAlt, $newAlt) {
+        if (!is_array($v)) {
+            return $v;
+        }
+        if (($v['src'] ?? null) === $rel && array_key_exists('alt', $v) && in_array((string) $v['alt'], ['', $oldAlt], true)
+            && (string) $v['alt'] !== $newAlt) {
+            $v['alt'] = $newAlt;
+            $changed = true;
+        }
+        foreach ($v as $k => $child) {
+            if (is_array($child)) {
+                $v[$k] = $walk($child, $changed);
+            }
+        }
+        return $v;
+    };
+    $rows = q_all('SELECT id, content FROM {posts} WHERE content LIKE ? OR content LIKE ?',
+        ['%' . $rel . '%', '%' . str_replace('/', '\\/', $rel) . '%']);
+    foreach ($rows as $p) {
+        $data = json_decode((string) $p['content'], true);
+        if (!is_array($data)) {
+            continue;
+        }
+        $changed = false;
+        $data = $walk($data, $changed);
+        if ($changed) {
+            q('UPDATE {posts} SET content = ? WHERE id = ?', [json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $p['id']]);
+        }
+    }
+}
+
 function media_for_js(array $m): array
 {
     return [

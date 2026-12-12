@@ -4,7 +4,7 @@
  * Einfach im Browser aufrufen: https://deine-domain.de/install.php
  */
 define('CMS', true);
-define('CMS_VERSION', '1.2.6');
+define('CMS_VERSION', '1.2.7');
 define('CMS_ROOT', __DIR__);
 
 error_reporting(E_ALL);
@@ -14,6 +14,7 @@ require __DIR__ . '/core/functions.php';
 require __DIR__ . '/core/db.php';
 require __DIR__ . '/core/hooks.php';
 require __DIR__ . '/core/migrate.php';
+require __DIR__ . '/core/starters.php';
 
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
@@ -58,14 +59,14 @@ $v = [
     'db_pass' => '',
     'db_prefix' => 'bs_',
     'pretty_urls' => $prettyDefault ? '1' : '0',
-    'sample' => '1',
+    'starter' => 'allgemein',
 ];
 $errors = [];
 $done = false;
 
 if (!$installed && $requirementsOk && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     foreach ($v as $k => $_) {
-        if (in_array($k, ['pretty_urls', 'sample'], true)) {
+        if ($k === 'pretty_urls') {
             $v[$k] = isset($_POST[$k]) ? '1' : '0';
         } else {
             $v[$k] = trim((string) ($_POST[$k] ?? ''));
@@ -87,6 +88,9 @@ if (!$installed && $requirementsOk && ($_SERVER['REQUEST_METHOD'] ?? '') === 'PO
         $errors[] = 'Das Passwort muss mindestens 8 Zeichen lang sein.';
     } elseif ($pw !== $pw2) {
         $errors[] = 'Die beiden Passwörter stimmen nicht überein.';
+    }
+    if (!isset(starter_templates()[$v['starter']])) {
+        $v['starter'] = 'allgemein';
     }
     if (!in_array($v['driver'], ['sqlite', 'mysql'], true)) {
         $v['driver'] = 'sqlite';
@@ -177,9 +181,7 @@ if (!$installed && $requirementsOk && ($_SERVER['REQUEST_METHOD'] ?? '') === 'PO
             // Tabellen und Spalten der neueren Versionen anlegen (setzt auch db_version)
             run_migrations(1);
 
-            if ($v['sample'] === '1') {
-                install_sample_content($uid, $v['site_title']);
-            }
+            install_starter($v['starter'], $uid, $v['site_title']);
 
             update_htaccess_base();
 
@@ -241,133 +243,6 @@ function update_htaccess_base(): void
     @file_put_contents($file, $c);
 }
 
-function blk(string $type, array $data): array
-{
-    return ['id' => 'b' . bin2hex(random_bytes(4)), 'type' => $type, 'data' => $data];
-}
-
-function add_post(string $type, string $title, string $slug, array $blocks, int $uid, array $extra = []): int
-{
-    $now = now();
-    return db_insert('posts', $extra + [
-        'type' => $type,
-        'title' => $title,
-        'slug' => $slug,
-        'content' => json_encode($blocks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        'excerpt' => '',
-        'meta_description' => '',
-        'featured_image' => '',
-        'template' => 'default',
-        'status' => 'published',
-        'author_id' => $uid,
-        'created_at' => $now,
-        'updated_at' => $now,
-        'published_at' => $now,
-    ]);
-}
-
-function install_sample_content(int $uid, string $site): void
-{
-    $home = add_post('page', 'Startseite', 'startseite', [
-        blk('hero', [
-            'title' => 'Willkommen bei ' . $site,
-            'text' => "Diese Startseite wurde mit Baustein CMS gebaut.\nÄndere sie im Verwaltungsbereich – Block für Block, ganz ohne Code.",
-            'button_text' => 'Mehr über uns', 'button_url' => '/ueber-uns',
-            'button2_text' => 'Zum Blog', 'button2_url' => '/blog',
-            'height' => 'l', 'align' => 'center', 'overlay' => 45, 'level' => 'h1',
-        ]),
-        blk('spacer', ['height' => 's']),
-        blk('heading', ['text' => 'Was du hier bekommst', 'level' => 'h2', 'align' => 'center']),
-        blk('text', ['content' => '<p>Ein eigenes Content-Management-System – kostenlos, schlank und komplett unter deiner Kontrolle.</p>', 'size' => 'large', 'align' => 'center']),
-        blk('features', [
-            'cols' => '3', 'style' => 'cards', 'link_text' => 'Mehr erfahren',
-            'items' => [
-                ['icon' => '🧱', 'title' => 'Bauen mit Blöcken', 'text' => 'Überschriften, Texte, Bilder, Spalten, Galerien, Videos und mehr – einfach zusammenklicken.', 'link' => ''],
-                ['icon' => '🎨', 'title' => 'Eigenes Design', 'text' => 'Farben, Schriften, Logo und Menüs stellst du im Bereich „Design“ ein.', 'link' => ''],
-                ['icon' => '🔒', 'title' => 'Gehört dir', 'text' => 'Keine Abos, keine Werbung, keine externen Dienste. Deine Daten bleiben auf deinem Server.', 'link' => ''],
-            ],
-        ]),
-        blk('spacer', ['height' => 'm']),
-        blk('heading', ['text' => 'Aus dem Blog', 'level' => 'h2', 'align' => 'left', '_width' => 'wide']),
-        blk('latest_posts', ['count' => 3, 'cols' => '3', 'show_image' => true, 'show_excerpt' => true, 'show_date' => true]),
-        blk('spacer', ['height' => 'm']),
-        blk('hero', [
-            'title' => 'Lust auf mehr?', 'text' => 'Schreib uns – wir freuen uns auf deine Nachricht.',
-            'button_text' => 'Kontakt aufnehmen', 'button_url' => '/kontakt',
-            'height' => 's', 'align' => 'center', 'overlay' => 45, 'level' => 'h2',
-        ]),
-    ], $uid, ['template' => 'full', 'meta_description' => 'Willkommen auf unserer Website.']);
-
-    $about = add_post('page', 'Über uns', 'ueber-uns', [
-        blk('text', ['content' => '<p>Hier kannst du dich und dein Projekt vorstellen. Klicke im Verwaltungsbereich auf <strong>Seiten → Über uns</strong>, um diesen Text zu ändern.</p>', 'size' => 'large']),
-        blk('heading', ['text' => 'Unsere Geschichte', 'level' => 'h2']),
-        blk('text', ['content' => '<p>Erzähle, wie alles angefangen hat, was dich antreibt und was Besucher bei dir erwartet.</p><ul><li>Was macht dich besonders?</li><li>Für wen ist dein Angebot?</li><li>Wie kann man dich erreichen?</li></ul>']),
-        blk('quote', ['text' => 'Einfachheit ist die höchste Stufe der Vollendung.', 'author' => 'Leonardo da Vinci', 'style' => 'large']),
-        blk('heading', ['text' => 'Häufige Fragen', 'level' => 'h2']),
-        blk('faq', ['schema' => true, 'items' => [
-            ['question' => 'Wie bearbeite ich diese Seite?', 'answer' => 'Melde dich unter /admin an, öffne „Seiten“ und klicke auf „Über uns“.'],
-            ['question' => 'Kann ich eigene Blöcke hinzufügen?', 'answer' => 'Ja – über Plugins. Offizielle Plugins installierst du unter „Plugins“ mit einem Klick.'],
-        ]]),
-    ], $uid);
-
-    $contact = add_post('page', 'Kontakt', 'kontakt', [
-        blk('text', ['content' => '<p>Schreib uns einfach über das Formular – wir melden uns so schnell wie möglich.</p>', 'size' => 'large']),
-        blk('columns', ['count' => '2', 'ratio' => 'equal', 'valign' => 'top', 'columns' => [
-            ['blocks' => [
-                blk('heading', ['text' => 'Adresse', 'level' => 'h3']),
-                blk('text', ['content' => '<p>Musterfirma<br>Musterstraße 1<br>12345 Musterstadt</p>']),
-            ]],
-            ['blocks' => [
-                blk('heading', ['text' => 'Telefon', 'level' => 'h3']),
-                blk('text', ['content' => '<p>01234 / 567890<br>Mo–Fr 9–17 Uhr</p>']),
-            ]],
-        ]]),
-        blk('contact', [
-            'title' => 'Nachricht schreiben',
-            'button_text' => 'Nachricht senden',
-            'subject' => 'Neue Nachricht über die Website',
-            'show_phone' => true,
-            'show_subject' => false,
-            'privacy' => true,
-            'privacy_url' => '/datenschutz',
-            'success' => 'Vielen Dank! Deine Nachricht ist angekommen. Wir melden uns so schnell wie möglich.',
-            'recipient' => '',
-        ]),
-    ], $uid);
-
-    $imprint = add_post('page', 'Impressum', 'impressum', [
-        blk('text', ['content' => '<p><strong>Hinweis:</strong> Bitte ersetze diesen Platzhalter durch dein vollständiges Impressum. Für Websites in Deutschland ist ein Impressum in der Regel Pflicht.</p><p>Name<br>Straße Hausnummer<br>PLZ Ort</p><p>E-Mail: …<br>Telefon: …</p>']),
-    ], $uid);
-
-    $privacy = add_post('page', 'Datenschutz', 'datenschutz', [
-        blk('text', ['content' => '<p><strong>Hinweis:</strong> Bitte ersetze diesen Platzhalter durch deine Datenschutzerklärung.</p><p>Gut zu wissen: Baustein CMS setzt für normale Besucher keine Cookies und lädt keine Schriften oder Skripte von fremden Servern. Videos von YouTube oder Vimeo werden erst nach einem Klick geladen.</p>']),
-    ], $uid);
-
-    $hello = add_post('post', 'Hallo Welt – dein erster Beitrag', 'hallo-welt', [
-        blk('text', ['content' => '<p>Das ist dein erster Blog-Beitrag. Du kannst ihn bearbeiten oder löschen – und dann mit dem Schreiben loslegen!</p>', 'size' => 'large']),
-        blk('heading', ['text' => 'So funktioniert der Editor', 'level' => 'h2']),
-        blk('text', ['content' => '<p>Jeder Inhalt besteht aus <strong>Blöcken</strong>. Mit dem Plus-Symbol fügst du neue Blöcke hinzu, mit den Pfeilen änderst du die Reihenfolge, und über „Vorschau“ siehst du sofort, wie alles aussieht.</p><ol><li>Block hinzufügen</li><li>Inhalt eingeben</li><li>Speichern – fertig.</li></ol>']),
-    ], $uid, ['excerpt' => 'Dein erster Beitrag – hier erfährst du, wie der Block-Editor funktioniert.']);
-
-    // Eine Beispiel-Kategorie und ein Schlagwort für den ersten Beitrag
-    $cat = db_insert('terms', ['taxonomy' => 'category', 'name' => 'Neuigkeiten', 'slug' => 'neuigkeiten', 'description' => '']);
-    $tag = db_insert('terms', ['taxonomy' => 'tag', 'name' => 'Erste Schritte', 'slug' => 'erste-schritte', 'description' => '']);
-    foreach ([$cat, $tag] as $tid) {
-        q('INSERT INTO {post_terms} (post_id, term_id) VALUES (?, ?)', [$hello, $tid]);
-    }
-
-    q("UPDATE {settings} SET val = ? WHERE name = 'home_page'", [(string) $home]);
-
-    $order = 0;
-    foreach ([[$home, ''], [$about, ''], [0, '/blog', 'Blog'], [$contact, '']] as $item) {
-        db_insert('menu_items', ['menu' => 'main', 'label' => $item[2] ?? '', 'url' => $item[1], 'post_id' => $item[0] ?: null, 'new_tab' => 0, 'sort_order' => $order++]);
-    }
-    $order = 0;
-    foreach ([$imprint, $privacy] as $pid) {
-        db_insert('menu_items', ['menu' => 'footer', 'label' => '', 'url' => '', 'post_id' => $pid, 'new_tab' => 0, 'sort_order' => $order++]);
-    }
-}
-
 /* Ausgabe -------------------------------------------------------------------- */
 ?><!doctype html>
 <html lang="de">
@@ -393,6 +268,14 @@ input:focus,select:focus{outline:2px solid #2563eb33;border-color:#2563eb}
 .hint{font-size:13px;color:#6b7280;margin-top:4px}
 .check{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:12px}
 .check input{margin-top:4px}
+.starters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.starter{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px;border:1px solid #cfd3dc;border-radius:10px;font-weight:400;cursor:pointer}
+.starter:has(input:checked){border-color:#2563eb;background:#eff5ff;box-shadow:0 0 0 1px #2563eb}
+.starter input{margin-top:4px}
+.starter strong{display:block;font-size:14px}
+.starter .hint{display:block}
+.starter-icon{font-size:22px;line-height:1}
+@media (max-width:560px){.starters{grid-template-columns:1fr}}
 button,.btn{display:inline-block;background:#2563eb;color:#fff;border:0;border-radius:8px;padding:12px 20px;font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none}
 button:hover,.btn:hover{background:#1d4ed8}
 .req{list-style:none;padding:0;margin:0}
@@ -490,12 +373,20 @@ code{background:#f1f2f6;padding:2px 6px;border-radius:5px;font-size:13px}
       <p class="hint">Nur ändern, wenn mehrere Websites dieselbe Datenbank nutzen.</p>
     </fieldset>
 
-    <h2 style="margin-top:26px">4. Optionen</h2>
+    <h2 style="margin-top:26px">4. Womit soll deine Website starten?</h2>
+    <p class="hint" style="margin-top:-6px">Die Vorlage füllt deine Website mit passenden Seiten und Beispieltexten. Alles lässt sich danach ändern oder löschen.</p>
+    <div class="starters">
+      <?php foreach (starter_templates() as $key => [$name, $desc, $icon]): ?>
+        <label class="starter"><input type="radio" name="starter" value="<?= e($key) ?>"<?= $v['starter'] === $key ? ' checked' : '' ?>>
+          <span class="starter-icon" aria-hidden="true"><?= e($icon) ?></span>
+          <span><strong><?= e($name) ?></strong><span class="hint"><?= e($desc) ?></span></span></label>
+      <?php endforeach; ?>
+    </div>
+
+    <h2 style="margin-top:26px">5. Optionen</h2>
     <label class="check"><input type="checkbox" name="pretty_urls" value="1"<?= $v['pretty_urls'] === '1' ? ' checked' : '' ?>>
       <span>Schöne Adressen verwenden (z. B. <code>/kontakt</code> statt <code>/index.php?r=kontakt</code>)<br>
       <span class="hint">Funktioniert auf Apache/LiteSpeed automatisch. Bei nginx siehe README. Lässt sich später ändern.</span></span></label>
-    <label class="check"><input type="checkbox" name="sample" value="1"<?= $v['sample'] === '1' ? ' checked' : '' ?>>
-      <span>Beispielseiten anlegen (Startseite, Über uns, Kontakt mit Formular, Impressum, Datenschutz, ein Blog-Beitrag)</span></label>
 
     <p style="margin-top:26px"><button type="submit">Jetzt installieren</button></p>
   </form>

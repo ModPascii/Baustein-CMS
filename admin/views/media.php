@@ -70,7 +70,11 @@ if ($api !== '') {
     if ($api === 'update') {
         $id = (int) ($_POST['id'] ?? 0);
         $alt = mb_safe_substr(trim((string) ($_POST['alt'] ?? '')), 500);
+        $old = q_one('SELECT path, alt FROM {media} WHERE id = ?', [$id]);
         q('UPDATE {media} SET alt = ? WHERE id = ?', [$alt, $id]);
+        if ($old && (string) $old['alt'] !== $alt) {
+            media_update_alt((string) $old['path'], (string) $old['alt'], $alt);
+        }
         $m = q_one('SELECT * FROM {media} WHERE id = ?', [$id]);
         json_response($m ? ['item' => media_for_js($m)] : ['error' => 'Nicht gefunden.'], $m ? 200 : 404);
     }
