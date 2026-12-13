@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.2.8
+
+**Baustein CMS unterstützen**
+- Unten in der Übersicht der Verwaltung erscheint jetzt die kleine Box „Baustein CMS unterstützen“ mit einem Link zu GitHub Sponsors. Wenn dir Baustein CMS gefällt, kannst du dort die Weiterentwicklung mit einer Spende unterstützen.
+- Die Box sehen nur Administratoren. Mit „Ausblenden“ verschwindet sie, danach bleibt nur ein kleiner Link „Unterstützen“ neben der Versionsnummer. Deine Besucher sehen davon nichts.
+
+<!-- spenden: https://github.com/sponsors/ModPascii -->
+
 ## 1.2.7
 
 **Startvorlagen bei der Installation**
