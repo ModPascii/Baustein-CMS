@@ -362,5 +362,66 @@ check('Kontrastfarbe auf hell/dunkel', mail_contrast_color('#ffee00') === '#1111
 
 check('Bootstrap enthält einen gültigen öffentlichen Schlüssel', preg_match("/define\\('CMS_PLUGIN_KEY',\\s*'([^']+)'\\)/", (string) file_get_contents($root . '/core/bootstrap.php'), $km) === 1 && strlen((string) base64_decode($km[1], true)) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES);
 
+// Plugin „Gaming“: Adressen und Antworten der Spielserver
+require_once $root . '/plugins/gaming/inc/query.php';
+$a = bs_gm_parse_address('Play.Example.com:25570', 'minecraft');
+check('Gaming: Adresse mit Port', $a === ['host' => 'play.example.com', 'port' => 25570, 'cfx' => '']);
+check('Gaming: IPv6 in Klammern', (bs_gm_parse_address('[2001:db8::1]:19132', 'bedrock')['host'] ?? '') === '2001:db8::1');
+check('Gaming: cfx.re-Link', (bs_gm_parse_address('https://cfx.re/join/AB12cd', 'fivem')['cfx'] ?? '') === 'ab12cd');
+check('Gaming: ungültige Adressen', bs_gm_parse_address('a b.de', 'minecraft') === null && bs_gm_parse_address('x.de:99999', 'minecraft') === null && bs_gm_parse_address('x.de/pfad?x', 'minecraft') === null);
+$r = bs_gm_java_parse('{"version":{"name":"Paper 1.21"},"players":{"online":3,"max":20,"sample":[{"name":"Alex"},{"name":"§aKauf jetzt!"}]},"description":{"text":"§6Hallo ","extra":[{"text":"Welt"}]},"favicon":"javascript:x"}');
+check('Gaming: Minecraft Java', $r && $r['players'] === 3 && $r['max'] === 20 && $r['motd'] === 'Hallo Welt' && $r['names'] === ['Alex'] && $r['icon'] === '');
+check('Gaming: kaputte Antwort wird verworfen', bs_gm_java_parse('{"x":1}') === null && bs_gm_a2s_parse("\xff\xff\xff\xffI\x11Name") === null && bs_gm_bedrock_parse("\x1c") === null);
+$f = 'MCPE;Unser Server;800;1.21.50;4;20;123;Welt;Survival';
+$r = bs_gm_bedrock_parse("\x1c" . str_repeat("\0", 16) . BS_GM_RAKNET . pack('n', strlen($f)) . $f);
+check('Gaming: Minecraft Bedrock', $r && $r['players'] === 4 && $r['version'] === '1.21.50' && $r['map'] === 'Welt');
+$r = bs_gm_a2s_parse("\xff\xff\xff\xffI\x11Mein CS2\0de_dust2\0csgo\0CS2\0" . pack('v', 730) . chr(12) . chr(24) . chr(2) . "dl\0\1" . "1.40\0");
+check('Gaming: Steam ohne Bots', $r && $r['players'] === 10 && $r['max'] === 24 && $r['map'] === 'de_dust2' && $r['version'] === '1.40');
+
+// Plugin „Turniere“: Turnierbaum und Tabelle
+require_once $root . '/plugins/turniere/inc/bracket.php';
+check('Turniere: Setzliste', bs_tu_seed_order(8) === [1, 8, 4, 5, 2, 7, 3, 6]);
+$allOk = true;
+for ($n = 2; $n <= 33; $n++) { // jede Teilnehmerzahl einmal ganz durchspielen: Platz 1 der Setzliste gewinnt immer
+    $m = bs_tu_build_ko(range(1, $n), true);
+    $played = 0;
+    for ($i = 0; $i < 200 && !bs_tu_finished($m, true); $i++) {
+        foreach ($m as $k => $x) {
+            if (!$x['winner'] && $x['t1'] && $x['t2']) {
+                $m = bs_tu_result($m, $k, $x['t1'] < $x['t2'] ? 2 : 1, $x['t1'] < $x['t2'] ? 1 : 2, true);
+                $played++;
+                break;
+            }
+        }
+    }
+    $last = bs_tu_rounds($m);
+    $allOk = $allOk && bs_tu_finished($m, true) && $m["main-$last-0"]['winner'] === 1 && $played === $n - 1 + ($n >= 4 ? 1 : 0);
+}
+check('Turniere: K.-o. mit 2 bis 33 Teilnehmern', $allOk);
+$m = bs_tu_build_ko([1, 2, 3, 4], false);
+$m = bs_tu_result(bs_tu_result(bs_tu_result($m, 'main-1-0', 2, 0, true), 'main-1-1', 2, 0, true), 'main-2-0', 3, 1, true);
+$m = bs_tu_result($m, 'main-1-0', 0, 2, true);
+check('Turniere: Korrektur im Halbfinale löscht das alte Finale', $m['main-2-0']['t1'] === 4 && $m['main-2-0']['s1'] === null && $m['main-2-0']['winner'] === 0);
+try {
+    bs_tu_result($m, 'main-2-0', 1, 1, true);
+    check('Turniere: kein Unentschieden im K.-o.', false);
+} catch (InvalidArgumentException $e) {
+    check('Turniere: kein Unentschieden im K.-o.', true);
+}
+$allOk = true;
+for ($n = 2; $n <= 20; $n++) {
+    $pairs = $days = [];
+    foreach (bs_tu_build_league(range(1, $n)) as $x) {
+        $pairs[min($x['t1'], $x['t2']) . '-' . max($x['t1'], $x['t2'])] = 1;
+        $days[] = $x['round'] . ':' . $x['t1'];
+        $days[] = $x['round'] . ':' . $x['t2'];
+    }
+    $allOk = $allOk && count($pairs) === $n * ($n - 1) / 2 && count($days) === $n * ($n - 1) && count(array_unique($days)) === count($days);
+}
+check('Turniere: Liga, jeder einmal gegen jeden und nie doppelt am selben Spieltag', $allOk);
+$m = ['a' => ['s1' => 2, 's2' => 2] + bs_tu_match('main', 1, 0, 1, 2), 'b' => ['s1' => 1, 's2' => 0] + bs_tu_match('main', 2, 0, 3, 1)];
+$t = bs_tu_table([1, 2, 3], $m);
+check('Turniere: Tabelle', array_column($t, 'id') === [3, 2, 1] && array_column($t, 'points') === [3, 1, 1]);
+
 echo "$ok Tests bestanden, $fail fehlgeschlagen\n";
 exit($fail > 0 ? 1 : 0);

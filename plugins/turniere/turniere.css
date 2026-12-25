@@ -1,0 +1,74 @@
+/* Turniere-Plugin für Baustein CMS */
+.tu ul { list-style: none; margin: 0; padding: 0; }
+.tu-title { margin: 0 0 1.1rem; }
+.tu h3 { margin: 2.2rem 0 .9rem; }
+.tu h4 { margin: 0 0 .7rem; font-size: .95rem; }
+.tu-n { color: var(--muted); font-weight: 500; font-size: .85em; margin-left: .3em; }
+.tu-pill { display: inline-block; font-size: .8rem; font-weight: 700; line-height: 1; padding: .45em .8em; border-radius: 99px; background: color-mix(in srgb, currentColor 11%, transparent); white-space: nowrap; }
+.tu-pill.is-signup, .tu-pill.is-win { background: #dcf5e4; color: #14532d; }
+.tu-pill.is-running { background: var(--accent); color: var(--accent-contrast); }
+.tu-pill.is-loss { background: #fde4e1; color: #8a1c13; }
+.tu-meta { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; margin: 0; color: var(--muted); font-size: .95rem; }
+.tu-top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin-bottom: 1.2rem; }
+.tu-desc { max-width: 70ch; }
+
+.tu .tu-list { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.tu-card { position: relative; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; }
+.tu-card h3 { margin: .2rem 0 0; font-size: 1.25rem; }
+.tu-card h3 a { color: inherit; text-decoration: none; }
+.tu-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.tu-card:hover { border-color: var(--accent); }
+.tu-count { margin: auto 0 0; font-size: .93rem; }
+
+.tu-signup { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem 1.5rem; margin: 1.5rem 0; max-width: 740px; }
+.tu-signup h3 { margin: 0 0 1rem; }
+.tu-champ { display: inline-flex; flex-direction: column; margin: .4rem 0 0; padding: 1rem 1.5rem; border-radius: var(--radius); background: var(--accent); color: var(--accent-contrast); }
+.tu-champ strong { font-size: 1.5rem; line-height: 1.25; }
+.tu .tu-teams { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tu-teams li { padding: .35em .9em; border-radius: 99px; background: color-mix(in srgb, currentColor 8%, transparent); font-size: .95rem; overflow-wrap: anywhere; }
+
+/* Turnierbaum */
+.tu-scroll { overflow-x: auto; padding-bottom: .6rem; }
+.tu-bracket { --gap: 2.2rem; --line: color-mix(in srgb, currentColor 30%, transparent); display: flex; gap: var(--gap); min-width: max-content; }
+.tu-round { display: flex; flex-direction: column; width: 210px; }
+.tu-col { flex: 1; display: flex; flex-direction: column; }
+.tu-slot { flex: 1; display: flex; align-items: center; position: relative; padding: .45rem 0; }
+.tu-slot > .tu-match { width: 100%; margin: 0; }
+.tu-round:not(:last-child) .tu-slot::after { content: ""; position: absolute; right: calc(var(--gap) / -2); width: calc(var(--gap) / 2); height: 50%; border-right: 2px solid var(--line); }
+.tu-round:not(:last-child) .tu-slot:nth-child(odd)::after { top: 50%; border-top: 2px solid var(--line); }
+.tu-round:not(:last-child) .tu-slot:nth-child(even)::after { bottom: 50%; border-bottom: 2px solid var(--line); }
+.tu-round:not(:first-child) .tu-slot::before { content: ""; position: absolute; left: calc(var(--gap) / -2); width: calc(var(--gap) / 2); top: calc(50% - 1px); border-top: 2px solid var(--line); }
+.tu-match { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: min(var(--radius), 10px); overflow: hidden; margin: 0 0 .6rem; font-size: .93rem; }
+.tu-match time { display: block; padding: .3rem .75rem 0; font-size: .8rem; color: var(--muted); }
+.tu-side { display: flex; justify-content: space-between; gap: .6rem; padding: .42rem .75rem; }
+.tu-side + .tu-side { border-top: 1px solid var(--border); }
+.tu-side span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tu-side b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.tu-side.is-winner, .tu-side.is-winner b { font-weight: 750; }
+.tu-side.is-winner { box-shadow: inset 3px 0 var(--accent); }
+.tu-side.is-empty { color: var(--muted); }
+.tu-third { width: 210px; margin-top: 1.4rem; }
+
+/* Tabelle und Spieltage */
+.tu-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tu-table th, .tu-table td { padding: .6rem .8rem; text-align: right; border-bottom: 1px solid var(--border); font-weight: 400; }
+.tu-table thead th { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.tu-table th:nth-child(2) { text-align: left; font-weight: 650; }
+.tu-table th:first-child, .tu-table td:first-child { text-align: left; }
+.tu-days { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+
+/* Matches */
+.tu .tu-games-h { font-size: 1.1rem; margin: 1.6rem 0 .5rem; }
+.tu-title + .tu-games-h { margin-top: 0; }
+.tu-games li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: .3rem 1.2rem; align-items: center; padding: .85rem 0; border-bottom: 1px solid var(--border); }
+.tu-g-when, .tu-g-who { display: flex; flex-direction: column; }
+.tu-g-when { font-weight: 600; font-size: .93rem; }
+.tu-g-when span, .tu-g-who span { color: var(--muted); font-size: .88rem; font-weight: 400; }
+.tu-g-who strong { overflow-wrap: anywhere; }
+.tu-g-res { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .3rem .8rem; }
+.tu-g-res b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .tu-games li { grid-template-columns: 1fr; } .tu-g-when { flex-direction: row; gap: .6rem; } .tu-g-res { justify-content: flex-start; } }
+
+.blk.bg-accent .tu :is(.tu-card, .tu-signup, .tu-match) { background: rgba(0, 0, 0, .16); color: inherit; }
+.blk.bg-accent .tu :is(.tu-champ, .tu-pill.is-running) { background: rgba(0, 0, 0, .28); color: inherit; }
+.blk.bg-accent .tu-side.is-winner { box-shadow: inset 3px 0 currentColor; }

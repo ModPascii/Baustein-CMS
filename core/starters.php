@@ -3,7 +3,7 @@
  * Baustein CMS – Startvorlagen für die Installation
  *
  * Bei der Installation wählt man, womit die Website startet: allgemeine Beispielseiten,
- * eine fertige Website für eine Bäckerei, einen Handwerksbetrieb oder einen Verein, oder eine leere Website.
+ * eine fertige Website für eine Bäckerei, einen Handwerksbetrieb, einen Verein oder einen Gaming-Clan, oder eine leere Website.
  * Alle Vorlagen nutzen nur Blöcke aus dem Kern, damit sie ohne Plugins funktionieren.
  */
 defined('CMS') or exit;
@@ -16,6 +16,7 @@ function starter_templates(): array
         'baeckerei' => ['Bäckerei oder Café', 'Startseite mit Öffnungszeiten, Sortiment, Über uns, Aktuelles und Kontakt mit Bestellformular.', '🥐'],
         'handwerk' => ['Handwerksbetrieb', 'Startseite, Leistungen mit häufigen Fragen, Referenzen, Über uns und Kontakt mit Anfrageformular.', '🔨'],
         'verein' => ['Verein', 'Startseite, Über den Verein, Training und Termine, Neuigkeiten, Mitglied werden und Kontakt.', '🤝'],
+        'gaming' => ['Gaming oder Clan', 'Startseite, Team, Server, Turniere und Matches, Neuigkeiten, Mitmachen und Kontakt. Mit dunklem Design.', '🎮'],
         'leer' => ['Leere Website', 'Keine Seiten. Du fängst ganz von vorne an.', '◻️'],
     ];
 }
@@ -33,13 +34,19 @@ function install_starter(string $key, int $uid, string $site): void
         case 'verein':
             starter_verein($uid, $site);
             break;
+        case 'gaming':
+            starter_gaming($uid, $site);
+            break;
         case 'allgemein':
             starter_allgemein($uid, $site);
             break;
     }
-    $accent = ['baeckerei' => '#b45309', 'handwerk' => '#c2410c', 'verein' => '#15803d'][$key] ?? '';
+    $accent = ['baeckerei' => '#b45309', 'handwerk' => '#c2410c', 'verein' => '#15803d', 'gaming' => '#8b5cf6'][$key] ?? '';
     if ($accent !== '') {
         q("UPDATE {settings} SET val = ? WHERE name = 'accent_color'", [$accent]);
+    }
+    if ($key === 'gaming' && is_file(CMS_ROOT . '/themes/nacht/theme.json')) {
+        q("UPDATE {settings} SET val = 'nacht' WHERE name = 'theme'");
     }
 }
 
@@ -491,4 +498,93 @@ function starter_verein(int $uid, string $site): void
     ], 'Über 150 Gäste, viel Sonne und ein tolles Programm.', 'Vereinsleben', 3);
 
     starter_menus($home, [[$home, ''], [$about, ''], [$training, ''], [0, '/blog', 'Neuigkeiten'], [$join, ''], [$contact, '']], [$imprint, $privacy]);
+}
+
+/* Gaming oder Clan ------------------------------------------------------------ */
+
+function starter_gaming(int $uid, string $site): void
+{
+    $tip = fn (string $html): array => blk('text', ['content' => '<p><em>' . $html . '</em></p>', 'size' => 'small']);
+
+    $home = add_post('page', 'Startseite', 'startseite', [
+        blk('hero', [
+            'title' => $site,
+            'text' => 'Wir zocken zusammen, vom entspannten Abend bis zum Turnier. Komm auf unsere Server und lern uns kennen.',
+            'button_text' => 'Mitmachen', 'button_url' => '/mitmachen',
+            'button2_text' => 'Unsere Server', 'button2_url' => '/server',
+            'height' => 'l', 'align' => 'center', 'overlay' => 45, 'level' => 'h1',
+        ]),
+        blk('spacer', ['height' => 's']),
+        blk('features', [
+            'cols' => '3', 'style' => 'cards', 'link_text' => 'Mehr erfahren',
+            'items' => [
+                ['icon' => '🖥️', 'title' => 'Eigene Server', 'text' => 'Immer online, faire Regeln und ein Team, das hilft.', 'link' => '/server'],
+                ['icon' => '🏆', 'title' => 'Turniere', 'text' => 'Tretet gegeneinander an. Anfänger sind genauso willkommen wie Profis.', 'link' => '/matches'],
+                ['icon' => '🎧', 'title' => 'Gute Leute', 'text' => 'Im Sprachchat findest du fast jeden Abend Mitspieler.', 'link' => '/team'],
+            ],
+        ]),
+        blk('spacer', ['height' => 'm']),
+        blk('heading', ['text' => 'Neuigkeiten', 'level' => 'h2', 'align' => 'left', '_width' => 'wide']),
+        blk('latest_posts', ['count' => 3, 'cols' => '3', 'show_image' => true, 'show_excerpt' => true, 'show_date' => true]),
+        blk('spacer', ['height' => 'm']),
+        blk('hero', [
+            'title' => 'Lust mitzuspielen?', 'text' => 'Schreib uns kurz, was du spielst. Wir melden uns bei dir.',
+            'button_text' => 'Mitmachen', 'button_url' => '/mitmachen',
+            'height' => 's', 'align' => 'center', 'overlay' => 45, 'level' => 'h2',
+        ]),
+    ], $uid, ['template' => 'full', 'meta_description' => $site . ': Server, Team, Turniere und Neuigkeiten. Jetzt mitmachen.']);
+
+    $team = add_post('page', 'Team', 'team', [
+        starter_note('die Namen'),
+        blk('text', ['content' => '<p>Das sind die Leute hinter ' . e($site) . '.</p>', 'size' => 'large']),
+        starter_columns([
+            ['Nova', '<p>Leitung<br>Kümmert sich um alles, was sonst liegen bleibt.</p>'],
+            ['Pixel', '<p>Server und Technik<br>Hilft, wenn etwas nicht läuft.</p>'],
+            ['Kobold', '<p>Turniere<br>Plant Matches und sucht Gegner.</p>'],
+        ]),
+        $tip('Tipp: Mit dem Block „Clan / Team“ aus dem Plugin „Gaming“ zeigst du Mitglieder mit Bild, Rang, Spiel und Links.'),
+    ], $uid);
+
+    $server = add_post('page', 'Server', 'server', [
+        starter_note('Adressen und Regeln'),
+        blk('heading', ['text' => 'Minecraft', 'level' => 'h2']),
+        blk('text', ['content' => '<p>Adresse: <strong>play.example.com</strong><br>Öffne Minecraft, klicke auf „Mehrspieler“ und dann auf „Server hinzufügen“.</p>']),
+        $tip('Tipp: Mit dem Block „Server-Status“ aus dem Plugin „Gaming“ sehen Besucher hier, ob dein Server online ist und wie viele gerade spielen.'),
+        blk('heading', ['text' => 'Unsere Regeln', 'level' => 'h2']),
+        blk('text', ['content' => '<ul><li>Bleib freundlich, auch wenn du verlierst.</li><li>Keine Cheats und keine Hacks.</li><li>Zerstöre nichts, was andere gebaut haben.</li><li>Hör auf das Team. Bei Problemen helfen wir gern.</li></ul>']),
+        blk('faq', ['schema' => true, 'items' => [
+            ['question' => 'Kostet das Mitspielen etwas?', 'answer' => 'Nein. Unsere Server sind kostenlos.'],
+            ['question' => 'Ich komme nicht auf den Server. Was tun?', 'answer' => 'Prüfe zuerst, ob deine Spielversion aktuell ist. Klappt es dann nicht, schreib uns über das Kontaktformular.'],
+        ]]),
+    ], $uid);
+
+    $matches = add_post('page', 'Turniere und Matches', 'matches', [
+        starter_note('die Termine'),
+        blk('text', ['content' => '<p>Hier steht, wann wir spielen und wie es ausgegangen ist.</p>', 'size' => 'large']),
+        blk('heading', ['text' => 'Als Nächstes', 'level' => 'h2']),
+        blk('text', ['content' => '<ul><li>Freitag, 20 Uhr: Training</li><li>Samstag, 19 Uhr: Freundschaftsspiel</li></ul>']),
+        $tip('Tipp: Mit dem Plugin „Turniere“ melden sich Spieler selbst an, und der Turnierbaum entsteht automatisch. Der Block „Matches“ zeigt eure nächsten Spiele und Ergebnisse.'),
+    ], $uid);
+
+    $join = add_post('page', 'Mitmachen', 'mitmachen', [
+        blk('text', ['content' => '<p>Wir suchen Leute, die gern zusammen spielen. Du musst nicht gut sein, nur nett.</p>', 'size' => 'large']),
+        blk('heading', ['text' => 'Was wir uns wünschen', 'level' => 'h2']),
+        blk('text', ['content' => '<ul><li>Du bist mindestens 16 Jahre alt.</li><li>Du hast ein Mikrofon.</li><li>Du bist an ein bis zwei Abenden pro Woche dabei.</li></ul>']),
+        starter_contact('Schreib uns', 'Mitmachen', false, 'Danke! Deine Nachricht ist angekommen. Wir melden uns bald bei dir.'),
+        $tip('Tipp: Mit dem Plugin „Bewerbungen“ stellst du eigene Fragen und nimmst Bewerbungen mit einem Klick an oder lehnst sie ab.'),
+    ], $uid);
+
+    $contact = add_post('page', 'Kontakt', 'kontakt', [
+        blk('text', ['content' => '<p>Fragen, Ideen oder ein Problem auf dem Server? Schreib uns.</p>', 'size' => 'large']),
+        starter_contact('Nachricht schreiben', 'Nachricht über die Website', false, 'Danke! Deine Nachricht ist angekommen. Wir melden uns bald bei dir.'),
+    ], $uid);
+
+    [$imprint, $privacy] = starter_legal($uid);
+
+    starter_post($uid, 'Unsere neue Website ist da', 'neue-website', [
+        blk('text', ['content' => '<p>Ab sofort findest du hier alles zu unseren Servern, dem Team und den nächsten Turnieren.</p>', 'size' => 'large']),
+        blk('text', ['content' => '<p>So schreibst du selbst einen Beitrag: Unter <strong>Beiträge → Neuer Beitrag</strong> Titel eingeben, Text schreiben, speichern. Er erscheint automatisch auf der Startseite.</p>']),
+    ], 'Server, Team und Turniere: Alles an einem Ort.', 'Neuigkeiten');
+
+    starter_menus($home, [[$home, ''], [$team, ''], [$server, ''], [$matches, ''], [0, '/blog', 'Neuigkeiten'], [$join, ''], [$contact, '']], [$imprint, $privacy]);
 }

@@ -16,7 +16,7 @@ Ein schlankes, kostenloses Content-Management-System zum Selbsthosten. Es funkti
 - **Live-Vorschau** direkt im Editor, Speichern mit `Strg + S`
 - **Hinweise im Editor:** Rechts steht, was noch fehlt, z. B. ein Bild ohne Beschreibung oder ein zu langer Titel.
 - **Mehrere Personen:** Öffnet jemand eine Seite, die gerade eine andere Person bearbeitet, steht oben „Anna bearbeitet diese Seite gerade“.
-- **Startvorlagen** bei der Installation: Bäckerei oder Café, Handwerksbetrieb, Verein, allgemeine Beispielseiten oder leer
+- **Startvorlagen** bei der Installation: Bäckerei oder Café, Handwerksbetrieb, Verein, Gaming oder Clan, allgemeine Beispielseiten oder leer
 
 **Website**
 - **Kontaktformular** mit Spamschutz ohne Captcha. Nachrichten kommen per E-Mail und landen zusätzlich unter „Nachrichten“.
@@ -63,7 +63,7 @@ Ohne `zip` funktionieren Backups und ZIP-Uploads nicht. Ohne `gd` werden Bilder 
    - **SQLite**, wenn du nichts weiter einrichten willst (empfohlen für kleine und mittlere Websites), oder
    - **MySQL/MariaDB**, wenn dein Hoster eine Datenbank bereitstellt. Die Zugangsdaten findest du im Kundenbereich deines Hosters.
 
-   Unter **Womit soll deine Website starten?** wählst du eine Startvorlage: **Bäckerei oder Café**, **Handwerksbetrieb**, **Verein**, allgemeine **Beispielseiten** oder eine **leere Website**. Die Vorlagen legen passende Seiten mit Beispieltexten, Kontaktformular, Menü, Impressum und Datenschutz an und setzen eine passende Farbe. Alles lässt sich danach ändern oder löschen.
+   Unter **Womit soll deine Website starten?** wählst du eine Startvorlage: **Bäckerei oder Café**, **Handwerksbetrieb**, **Verein**, **Gaming oder Clan**, allgemeine **Beispielseiten** oder eine **leere Website**. Die Vorlagen legen passende Seiten mit Beispieltexten, Kontaktformular, Menü, Impressum und Datenschutz an und setzen eine passende Farbe. Alles lässt sich danach ändern oder löschen.
 4. **Fertig:** Die Verwaltung erreichst du unter `https://deine-domain.de/admin/`.
 5. **Plugins (optional):** Das Paket enthält keine Plugins. Unter **Plugin-Katalog** installierst du die, die du brauchst, mit einem Klick.
 5. Lösche danach zur Sicherheit die Datei `install.php` vom Server. Solange `config.php` existiert, ist sie zwar ohnehin gesperrt. Spätere Updates spielen sie nicht wieder auf.
@@ -452,6 +452,9 @@ Diese Plugins installierst du unter **Plugin-Katalog** mit einem Klick und aktiv
 | **Online-Terminbuchung** | Kunden buchen Termine direkt auf deiner Website: Leistung wählen, freien Tag und freie Uhrzeit aussuchen. Mit deinen Öffnungszeiten, Bestätigung per E-Mail, Erinnerung am Vortag, Absage-Link und Kalender-Abo. |
 | **Newsletter** | Block „Newsletter-Anmeldung“ mit Bestätigung per E-Mail (Double-Opt-in). Rundschreiben schreibst du in der Verwaltung und verschickst sie an alle Abonnenten, mit Abmelde-Link in jeder E-Mail. |
 | **Forum** | Eigenes Forum unter `/forum`: Besucher registrieren sich mit E-Mail-Bestätigung, starten Themen und antworten. Mit Bereichen, Benachrichtigung bei Antworten, „Gefällt mir“, Suche, Profilen, Melde-Funktion und Moderation. |
+| **Gaming** | Für Clans und Spielserver. Block „Server-Status“: online oder offline, Spielerzahl, Karte, Version und „IP kopieren“ für Minecraft (Java und Bedrock), FiveM, RedM und Steam-Spiele wie Counter-Strike 2, Rust und ARK. Dazu die Blöcke „Discord“ (wie viele online sind, Knopf zum Beitreten), „Clan / Team“ (Rang, Spiel, Rolle, Links) und „Twitch & YouTube live“ (wer gerade auf Twitch oder YouTube live ist). Sperrt dein Webhoster direkte Abfragen, springt für Minecraft mcstatus.io ein und für Steam-Spiele Steam selbst (mit kostenlosem Schlüssel). |
+| **Bewerbungen** | Offene Stellen mit eigenen Fragen, z. B. für Moderatoren oder neue Mitglieder. Bewerbungen nimmst du in der Verwaltung an oder lehnst sie ab. Bewerber bekommen eine E-Mail und sehen den Stand über einen persönlichen Link. Auf Wunsch werden alte Bewerbungen automatisch gelöscht. |
+| **Turniere** | Turniere unter `/turniere`: Spieler oder Teams melden sich selbst an, mit Warteliste. Turnierbaum (K.-o.) oder Tabelle (jeder gegen jeden) entstehen mit einem Klick, Sieger rücken automatisch vor. Block „Matches“ für die nächsten Spiele und Ergebnisse deines Clans. |
 
 ---
 

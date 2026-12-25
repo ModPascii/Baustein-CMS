@@ -1,5 +1,16 @@
 # Änderungen
 
+## 1.2.9
+
+**Neu für Gamer und Clans**
+- Drei neue Plugins findest du unter **Plugin-Katalog**:
+  - **Gaming** zeigt, ob deine Spielserver online sind und wie viele gerade spielen (Minecraft, FiveM, Counter-Strike 2, Rust, ARK und mehr). Dazu kommen Discord, eine Team-Seite und wer gerade auf Twitch oder YouTube live ist.
+  - **Bewerbungen** sammelt Bewerbungen für dein Team. Du nimmst sie mit einem Klick an oder lehnst sie ab.
+  - **Turniere** bringt Anmeldung, Turnierbaum, Tabelle und die Ergebnisse deines Clans auf deine Website.
+- Bei einer neuen Installation gibt es jetzt auch die Startvorlage **Gaming oder Clan** mit dunklem Design.
+
+<!-- spenden: https://github.com/sponsors/ModPascii -->
+
 ## 1.2.8
 
 **Baustein CMS unterstützen**
